@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+
+soong_namespace {
+}
+
+package {
+    default_applicable_licenses: ["athens_hfcl_license"],
+}
+
+license {
+    name: "athens_hfcl_license",
+    visibility: ["//visibility:private"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: [
+        "LICENSE",
+        "NOTICE",
+    ],
+}
+
+filegroup {
+    name: "athens-hfcl-display-sources",
+    srcs: [
+        "display/java/com/android/server/display/brightness/clamper/AppWindowBrightnessPolicy.java",
+    ],
+    path: "display/java",
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}
