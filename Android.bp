@@ -22,6 +22,8 @@ filegroup {
     srcs: [
         "display/java/com/android/server/display/brightness/clamper/AppWindowBrightnessPolicy.java",
         "display/java/com/android/server/display/color/AthensColorController.java",
+        "display/java/com/android/server/display/color/AthensDisplayFeature.java",
+        "display/java/com/android/server/display/color/AthensPaperTextureOverlay.java",
     ],
     path: "display/java",
     visibility: ["//frameworks/base/services/core:__pkg__"],
@@ -29,7 +31,67 @@ filegroup {
 
 filegroup {
     name: "athens-hfcl-audio-sources",
-    srcs: ["audio/java/com/android/server/audio/AthensBoseController.java"],
+    srcs: [
+        "audio/java/com/android/server/audio/AthensBoseController.java",
+        "audio/java/com/android/server/audio/AthensBoseEffect.java",
+        "audio/java/com/android/server/audio/AthensBoseGameTuning.java",
+        "audio/java/com/android/server/audio/AthensBoseTuning.java",
+    ],
     path: "audio/java",
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-services-sources",
+    srcs: [
+        "services/java/com/android/server/app/AthensStockGameSelection.java",
+        "services/java/com/android/server/notification/MiPushNotificationBridge.java",
+    ],
+    path: "services/java",
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-game-sources",
+    srcs: [
+        "services/java/com/android/server/app/AthensEmvSession.java",
+        "services/java/com/android/server/app/AthensFrameEnhancementController.java",
+        "services/java/com/android/server/app/AthensGameThermalCallGate.java",
+        "services/java/com/android/server/app/AthensGameThermalController.java",
+        "services/java/com/android/server/app/AthensGameThermalPolicy.java",
+        "services/java/com/android/server/app/AthensJoyoseGameProfiles.java",
+        "services/java/com/android/server/app/AthensJoyoseGameSession.java",
+        "services/java/com/android/server/app/AthensThermalModeSink.java",
+    ],
+    path: "services/java",
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-wm-sources",
+    srcs: [
+        "services/java/com/android/server/wm/AthensFreeformUnpinGeometry.java",
+        "services/java/com/android/server/wm/AthensMiniWindowState.java",
+        "services/java/com/android/server/wm/AthensNormalFreeformGeometry.java",
+    ],
+    path: "services/java",
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-wmshell-sources",
+    srcs: [
+        "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinGesture.java",
+        "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinHandleController.java",
+        "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinInput.java",
+    ],
+    path: "wmshell/java",
+    visibility: ["//frameworks/base/libs/WindowManager/Shell:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-wlan-sources",
+    srcs: ["services/java/com/android/server/app/AthensGameWlanReadback.java"],
+    path: "services/java",
     visibility: ["//frameworks/base/services/core:__pkg__"],
 }
