@@ -26,3 +26,10 @@ filegroup {
     path: "display/java",
     visibility: ["//frameworks/base/services/core:__pkg__"],
 }
+
+filegroup {
+    name: "athens-hfcl-audio-sources",
+    srcs: ["audio/java/com/android/server/audio/AthensBoseController.java"],
+    path: "audio/java",
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}
