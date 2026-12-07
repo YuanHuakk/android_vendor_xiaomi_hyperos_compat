@@ -20,6 +20,7 @@ license {
 filegroup {
     name: "athens-hfcl-display-sources",
     srcs: [
+        "display/java/com/android/server/display/AthensAssistLightSensor.java",
         "display/java/com/android/server/display/brightness/clamper/AppWindowBrightnessPolicy.java",
         "display/java/com/android/server/display/color/AthensColorController.java",
         "display/java/com/android/server/display/color/AthensDisplayFeature.java",
@@ -45,6 +46,7 @@ filegroup {
 filegroup {
     name: "athens-hfcl-services-sources",
     srcs: [
+        "services/java/com/android/server/app/AthensGameHdrSession.java",
         "services/java/com/android/server/app/AthensGameHdrSupport.java",
         "services/java/com/android/server/app/AthensStockGameSelection.java",
         "services/java/com/android/server/notification/MiPushNotificationBridge.java",
@@ -155,4 +157,161 @@ filegroup {
     srcs: ["tests/java/com/android/server/notification/MiPushNotificationBridgeTest.java"],
     path: "tests/java",
     visibility: ["//frameworks/base/services/tests/uiservicestests:__pkg__"],
+}
+
+license {
+    name: "athens_hfcl_icon_license",
+    visibility: ["//visibility:private"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: [
+        "LICENSE",
+        "NOTICE.anip",
+    ],
+}
+
+android_library {
+    name: "athens-hfcl-systemui-icon-resources",
+    sdk_version: "current",
+    use_resource_processor: true,
+    manifest: "systemui/AndroidManifest-icons.xml",
+    resource_dirs: ["systemui/res"],
+    licenses: ["athens_hfcl_icon_license"],
+    visibility: ["//frameworks/base/packages/SystemUI:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-surfaceflinger-sources",
+    srcs: [
+        "native/surfaceflinger/AthensFrameMasterRepaint.cpp",
+        "native/surfaceflinger/AthensMotionVector.cpp",
+        "native/surfaceflinger/AthensMotionVectorEncoding.cpp",
+        "native/surfaceflinger/AthensMotionVectorQueue.cpp",
+        "native/surfaceflinger/AthensMotionVectorTransport.cpp",
+    ],
+    path: "native/surfaceflinger",
+    visibility: ["//frameworks/native/services/surfaceflinger:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-sf-motion-encoding-test-sources",
+    srcs: [
+        "native/surfaceflinger/AthensMotionVectorEncoding.cpp",
+        "native/surfaceflinger/tests/athens/AthensMotionVectorEncodingTest.cpp",
+    ],
+    path: "native/surfaceflinger",
+    visibility: ["//frameworks/native/services/surfaceflinger:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-sf-motion-transport-test-sources",
+    srcs: [
+        "native/surfaceflinger/AthensMotionVectorEncoding.cpp",
+        "native/surfaceflinger/AthensMotionVectorTransport.cpp",
+        "native/surfaceflinger/tests/athens/AthensMotionVectorTransportTest.cpp",
+    ],
+    path: "native/surfaceflinger",
+    visibility: ["//frameworks/native/services/surfaceflinger:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-vulkan-sources",
+    srcs: [
+        "native/vulkan/AthensMiVkRenderEvidence.cpp",
+        "native/vulkan/AthensMiVkRuntime.cpp",
+        "native/vulkan/AthensMotionVectorChannel.cpp",
+        "native/vulkan/AthensMotionVectorImage.cpp",
+    ],
+    path: "native/vulkan",
+    visibility: ["//frameworks/native/vulkan/libvulkan:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-vulkan-witness-test-sources",
+    srcs: [
+        "native/vulkan/tests/athens_frame_witness_test.cpp",
+    ],
+    path: "native/vulkan",
+    visibility: ["//frameworks/native/vulkan/libvulkan:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-mivk-bridge-sources",
+    srcs: [
+        "native/vulkan/athens_mivk/AthensMiVkBridge.cpp",
+        "native/vulkan/athens_mivk/AthensMiVkRenderHooks.cpp",
+    ],
+    path: "native/vulkan/athens_mivk",
+    visibility: ["//frameworks/native/vulkan/libvulkan/athens_mivk:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-device-xiaomi-account-sources",
+    srcs: [
+        "device/nfc/account-compat/src/com/xiaomi/account/utils/MiuiBuild.java",
+        "device/nfc/account-compat/src/com/xiaomi/account/utils/MiuiIntent.java",
+        "device/nfc/account-compat/src/com/xiaomi/account/utils/MiuiSettings.java",
+        "device/nfc/account-compat/src/miui/os/Build.java",
+        "device/nfc/account-compat/src/miui/telephony/TelephonyManager.java",
+    ],
+    path: "device/nfc/account-compat/src",
+    visibility: ["//device/xiaomi/athens/nfc/account-compat:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-device-stock-nfc-sources",
+    srcs: [
+        "device/nfc/stock/compat/src/com/android/id/impl/IdProviderImpl.java",
+        "device/nfc/stock/compat/src/com/xiaomi/nfc/AthensRawSeSession.java",
+        "device/nfc/stock/compat/src/com/xiaomi/nfc/AthensTsmRawMode.java",
+        "device/nfc/stock/compat/src/com/xiaomi/nfc/AthensTsmRecovery.java",
+    ],
+    path: "device/nfc/stock/compat/src",
+    visibility: ["//device/xiaomi/athens/nfc/stock/compat:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-device-stock-nfc-callback-aidl",
+    srcs: [
+        "device/nfc/stock/compat/src/android/app/IWindowSecureChangeListener.aidl",
+    ],
+    path: "device/nfc/stock/compat/src",
+    visibility: ["//device/xiaomi/athens/nfc/stock/compat:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-device-tsm-consent-sources",
+    srcs: [
+        "device/nfc/cta/src/com/miui/securitycenter/cta/AccountDeclaration.java",
+        "device/nfc/cta/src/com/miui/securitycenter/cta/TsmDeclaration.java",
+        "device/nfc/cta/src/com/miui/securitycenter/cta/VaidProvider.java",
+    ],
+    path: "device/nfc/cta/src",
+    visibility: ["//device/xiaomi/athens/nfc/cta:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-device-aptx-adaptive-sources",
+    srcs: [
+        "device/compat/aptx_adaptive/AptxAdaptiveOffload.cpp",
+    ],
+    path: "device/compat/aptx_adaptive",
+    visibility: ["//device/xiaomi/athens/compat/aptx_adaptive:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-device-btaudio-offload-sources",
+    srcs: [
+        "device/compat/aptx_adaptive/BtaudioOffload.cpp",
+    ],
+    path: "device/compat/aptx_adaptive",
+    visibility: ["//device/xiaomi/athens/compat/aptx_adaptive:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-systemui-focus-protocol-sources",
+    srcs: [
+        "systemui/src/com/android/systemui/axdynamicbar/data/source/HyperOsFocusNotificationParser.kt",
+    ],
+    path: "systemui/src",
+    visibility: ["//frameworks/base/packages/SystemUI:__pkg__"],
 }

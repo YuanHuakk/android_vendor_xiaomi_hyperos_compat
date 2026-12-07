@@ -4,14 +4,17 @@ Infinity X、Evolution X 和 PixelOS 共用的 Android 17 厂商兼容源码。`
 
 | 共享源码 | 接入 |
 | --- | --- |
-| 窗口亮度、色彩、护眼和纸质纹理 | `DisplayPowerController` 和 `ColorDisplayService` |
+| 窗口亮度、辅助光感、色彩、护眼和纸质纹理 | `AutomaticBrightnessController`、`DisplayPowerController` 和 `ColorDisplayService` |
 | Bose 与 Dolby 音效控制、效果参数和按游戏调音 | `AudioService` |
 | 小窗几何、启动校验、停靠状态和边缘手势 | WindowManager 和 WMShell 的 ProtoLog 源码组 |
-| MiPush 通知桥和通知小图标 | `services.core` 和 `SystemUI-core` |
-| 游戏 HDR 档案与 FrameMaster 通信、原厂游戏名单、CPU 读数 | `services.core` |
+| MiPush 通知桥、渠道复制和通知小图标资源与判定 | `services.core` 和 `SystemUI-core` |
+| 游戏 HDR 档案、延时和重试、FrameMaster 通信、原厂游戏名单、CPU 读数 | `services.core` |
 | QTI WLAN 读数、会话和关闭态 | `services.core` 的 WLAN 读数开关 |
 | 小米账号与 NFC 共享库、TSM Provider 与停止状态保护 | Framework Provider、PackageManager 和 ActivityManager |
 | 原厂侧栏录屏的确认提示 | Infinity X 的 `SystemUI-core` |
+| HyperOS 焦点通知协议解析 | Infinity X r5 的 `SystemUI-core` |
+| MiVK、SurfaceFlinger 运动向量、插帧回调和帧率统计 | Infinity X 与 Evolution X 的 Vulkan、SurfaceFlinger 和原有测试模块 |
+| 账号库、NFC 门卡会话与授权声明、aptX Adaptive 桥接 | `device/xiaomi/athens` 的现有模块与产品配置 |
 | 游戏增强、插帧会话、Joyose 档案和游戏温控 | Infinity X 与 Evolution X 的 `services.core` |
 | 游戏增强、Joyose 和 MiPush 的现有测试 | `FrameworksServicesTests` 和 `FrameworksUiServicesNotificationTests` |
 

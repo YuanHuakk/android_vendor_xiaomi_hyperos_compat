@@ -1,0 +1,947 @@
+Android Notification Icon Project (ANIP)
+Copyright (C) 2019 HighCapable
+Individual ANIP contributor credits appear below.
+Licensed under the Apache License, Version 2.0 (SPDX-License-Identifier: Apache-2.0).
+A copy of the Apache License is in the adjacent SystemUI NOTICE file.
+
+Project: https://github.com/BetterAndroid/android-notification-icon-project
+Commit: ce009915316dd937b33258870be3ccfad002a9c7
+Release: https://github.com/BetterAndroid/android-notification-icon-project/releases/tag/ce00991
+Asset: anip-bundle-ce00991.zip (1795137 bytes)
+Asset SHA-256: 77f1208f12edeca45e4bf01e21c9b2cfd51556ff5782792ba661a0a84632d318
+
+Original PNG masks are retained byte-for-byte. SVG masks are rasterized at
+72 × 72 px and normalized to white with alpha preserved. For the three
+package IDs shared by the ColorOS and MiOS groups, this catalog uses the
+MiOS illustrations. Aliases reuse the original package icon.
+
+Product names and logos belong to their owners. Their use identifies
+compatible apps and does not imply endorsement.
+
+Upstream paths and per-entry contributor credits
+app/res/ProjectInsight.InsightBox.png — 月月
+app/res/air.tv.douyu.android.png — sddpljx
+app/res/alook.browser.svg — SOULBEAT174751
+system/common/res/android.svg — fankes
+app/res/android.zhibo8.png — NekoMua
+app/manifest.json (app.dsh.mobile -> com.deepseek.chat) — zweidyx
+app/res/app.huawei.auto.png — dd1772249002-code
+app/res/app.podcast.cosmos.png — fankes
+app/manifest.json (bbl.intl.bambulab.com -> com.bambulab.creator)
+app/res/bin.mt.plus.png — fankes, xl0911xx, PedroZ
+app/manifest.json (bin.mt.plus.canary -> bin.mt.plus) — PedroZ
+app/res/cmb.pb.svg — fankes, tenkahana
+app/res/cmccwm.mobilemusic.png — NekoMua
+app/res/cn.amazon.mShop.android.png — cybaijie
+app/res/cn.bolz.mobilebank.liuzhou.png — rd0293
+app/res/cn.cntv.png — 轻寒醉歌
+app/res/cn.cntvnews.png — NekoMua
+app/res/cn.com.bmac.nfc.png — AlexLiuDev233
+app/res/cn.com.chsi.chsiapp.svg — SOULBEAT174751
+app/res/cn.com.cmbc.newmbank.png — NekoMua
+app/manifest.json (cn.com.gf.android_store -> com.gf.client)
+app/res/cn.com.hbnxmbank.Android.png — fankes, keyanemo
+app/res/cn.com.hzb.mobilebank.per.png — uselessbug
+app/res/cn.com.langeasy.LangEasyLexis.png — fankes
+app/res/cn.com.sina.finance.png — fankes
+app/res/cn.com.spdb.mobilebank.per.png — NekoMua
+app/res/cn.com.weilaihui3.png — fankes, ziyucao
+app/res/cn.crec.wxwork.png — NekoMua
+app/res/cn.damai.png — HeMing505
+app/res/cn.dxy.android.aspirin.png — HeMing505
+app/res/cn.dxy.medicinehelper.png — NekoMua
+app/res/cn.edu.buaa.wxwork.png — DeepChirp
+app/res/cn.eeo.classin.png — RFish
+app/res/cn.emagsoftware.gamehall.png — gddhy
+app/res/cn.eol.wen.png — 09277632
+app/res/cn.futu.trader.png — cybaijie
+app/res/cn.gov.pbc.dcep.png — Gregorywx
+app/res/cn.gov.tax.its.png — parules
+app/manifest.json (cn.jagat.main -> io.jagat.lite)
+app/res/cn.jsb.china.png — NekoMua
+app/res/cn.kaiheila.png — fankes
+app/res/cn.kuwo.player.png — NekoMua
+app/res/cn.lunkr.android.png — Tinkysc30
+app/res/cn.missevan.png — NekoMua
+app/res/cn.ninebot.ninebot.png — HeMing505
+app/res/cn.paperang.mm.png — 09277632
+app/res/cn.samsclub.app.png — NekoMua
+app/res/cn.skyrin.ntfh.png — NekoMua
+app/res/cn.soulapp.android.png — fankes, NekoMua, zxxx5902
+app/res/cn.tape.tapeapp.png — leoli
+app/res/cn.ticktick.task.png — fankes, VictoriousRaptor
+app/res/cn.ulearning.yxy.png — NekoMua
+app/res/cn.unipus.ucampus.student.png — NekoMua
+app/res/cn.volvo.vcc.png — parzival
+app/res/cn.wedea.arrrt.png — NestRoomPast
+app/res/cn.wenyu.bodian.png — KIITTID
+app/res/cn.wps.moffice_eng.png — 09277632
+app/res/cn.wsds.gamemaster.png — NekoMua
+app/res/cn.xiaochuankeji.tieba.png — fankes, jasongzy
+app/res/cn.xiaochuankeji.zuiyouLite.png — NekoMua
+app/res/cn.xuexi.android.png — fankes
+app/res/cn.yingmi.qieman.hermione.png — oosl
+app/res/cn.yonghui.hyd.png — NekoMua
+app/res/co.runner.app.png — Ink
+game/manifest.json (com.HoYoverse.hkrpgoversea -> com.miHoYo.hkrpg)
+app/res/com.HuaXiaBank.HuaCard.png — fankes, jbwjzcuv
+app/res/com.MobileTicket.png — sddpljx
+app/res/com.PhantomSix.animedb.png — fankes
+app/res/com.Qunar.png — PedroZ
+app/res/com.UCMobile.png — fankes, Ikmjun
+game/manifest.json (com.YoStarEN.AzurLane -> com.bilibili.azurlane)
+game/manifest.json (com.YoStarJP.AzurLane -> com.bilibili.azurlane)
+app/res/com.a9second.weilaixi.wlx.png — NekoMua
+app/res/com.able.wisdomtree.png — Yuwen
+app/res/com.achievo.vipshop.png — fankes
+app/res/com.aihuishou.opt.png — NekoMua
+app/res/com.airbnb.android.png — NekoMua
+app/res/com.airstarbank.mobilebanking.png — NekoMua
+app/res/com.alex.e.png — mos1tech
+game/res/com.ali.games.star.mini01.png — NekoMua
+app/res/com.alibaba.ailabs.tg.png — NekoMua
+app/res/com.alibaba.aliyun.png — fankes
+app/res/com.alibaba.android.rimet.png — PedroZ, fankes
+app/res/com.alibaba.android.rimet.catlcome.png — ifafaer
+app/res/com.alibaba.android.rimet.hmjt.svg — SOULBEAT174751
+app/res/com.alibaba.android.rimet.zju.png — guiwang1201
+app/res/com.alibaba.cloudmail.png — fankes
+app/res/com.alibaba.taurus.zhejiang.png — mos1tech
+app/res/com.alibaba.wireless.png — sddpljx, moonbai
+app/res/com.alicloud.databox.png — HeMing505, naicfeng
+app/res/com.alimama.moon.png — NekoMua
+app/res/com.alipay.antbank.hk.portal.png — NekoMua
+app/res/com.aliyun.tongyi.png — Ikmjun
+app/res/com.amazon.kindle.png — NekoMua
+app/manifest.json (com.amazon.mShop.android.shopping -> cn.amazon.mShop.android)
+app/res/com.android.bankabc.png — fankes
+system/coloros/res/com.android.bluetooth.png — fankes
+system/mios/res/com.android.browser.png — PedroZ, fankes
+system/coloros/res/com.android.contacts.png — fankes, AzusaHana
+system/coloros/res/com.android.email.png — PedroZ
+system/mios/res/com.android.email.png — jasongzy
+system/mios/res/com.android.fileexplorer.png — Raipt
+app/res/com.android.haitong.png — oosl
+app/res/com.android.icredit.png — NekoMua
+system/coloros/manifest.json (com.android.incallui -> com.android.contacts)
+system/coloros/res/com.android.launcher.png — fankes
+system/coloros/res/com.android.mms.png — fankes, AzusaHana
+system/mios/res/com.android.mms.png — PedroZ
+system/common/res/com.android.nfc.png — NekoMua
+system/coloros/manifest.json (com.android.phone -> com.android.contacts) — biubiuzai
+system/coloros/res/com.android.providers.downloads.png — fankes
+system/mios/res/com.android.providers.downloads.png — fankes
+system/mios/res/com.android.settings.png — NekoMua
+system/mios/res/com.android.soundrecorder.png — Mars, fankes
+system/mios/res/com.android.thememanager.png — PedroZ, fankes
+app/res/com.android36kr.app.png — NekoMua
+app/res/com.anjuke.android.app.png — NekoMua
+app/res/com.antfortune.wealth.png — NekoMua
+app/res/com.apple.android.music.png — HuaJi2333DaDa
+app/res/com.apple.bnd.png — NekoMua
+app/res/com.application.limits.png — HeMing505
+app/res/com.arlosoft.macrodroid.png — furrybluelan
+app/res/com.auto.greenskipad.png — fankes, by32mu, jasongzy
+app/res/com.autonavi.minimap.png — fankes, PedroZ
+app/res/com.avatar.buyer.client.png — F1ytic
+app/res/com.baidu.BaiduMap.png — fankes, PedroZ
+app/res/com.baidu.apollo.go.png — zxyist
+app/res/com.baidu.autocar.png — NekoMua
+app/res/com.baidu.baidutranslate.png — NekoMua
+app/res/com.baidu.baijia.png — NekoMua
+app/res/com.baidu.duer.superapp.png — NekoMua
+app/res/com.baidu.homework.png — Sontrol
+app/manifest.json (com.baidu.lbs.xinlingshou -> me.ele) — lamprose, fankes, NekoMua
+app/res/com.baidu.netdisk.png — fankes
+app/manifest.json (com.baidu.netdisk.samsung -> com.baidu.netdisk) — fankes, TOBY
+app/manifest.json (com.baidu.netdisk.xiaomi.appunion -> com.baidu.netdisk) — fankes, NekoMua
+app/res/com.baidu.searchbox.png — fankes
+app/res/com.baidu.tieba.png — fankes, ovovov
+app/res/com.baidu.xin.aiqicha.png — NekoMua
+app/res/com.baidu.youavideo.png — fankes
+game/res/com.baitian.aobi.czs.mi.png — fankes
+app/res/com.baixin.mobilebank.png — NekoMua
+app/res/com.bambulab.creator.png — Illustar0
+app/res/com.banciyuan.bcywebview.png — NekoMua
+app/res/com.bankcomm.Bankcomm.png — troublewind
+app/res/com.bankcomm.maidanba.png — adminisfucker, jasongzy
+app/res/com.bankofbeijing.mobilebanking.png — NekoMua
+app/res/com.baosight.baowuandroid.png — Zuomianliang
+app/res/com.baseus.intelligent.png — NekoMua
+app/res/com.benten.jiankong.png — fankes
+app/manifest.json (com.bilibili.app.in -> tv.danmaku.bili)
+game/res/com.bilibili.azurlane.png — zzyym
+app/manifest.json (com.bilibili.bilithings -> tv.danmaku.bili) — lishengshang
+game/manifest.json (com.bilibili.blhx.baidu -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.bilibiliMove -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.dl -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.huawei -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.lenovo -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.m4399 -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.mi -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.mz -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.mzw -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.nearme.gamecenter -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.qihoo -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.uc -> com.bilibili.azurlane)
+game/manifest.json (com.bilibili.blhx.vivo -> com.bilibili.azurlane)
+app/res/com.bilibili.comic.png — fankes
+app/res/com.bilibili.studio.png — leoli
+app/res/com.binance.dev.png — Illustar0
+app/res/com.bjetc.mobile.png — zintine
+app/res/com.bly.dkplat.png — fankes, zxygood
+app/res/com.boohee.one.png — SRainerc
+app/res/com.box.app.png — plplpmmmmh
+app/res/com.bwton.tjmetro.png — fankes
+app/res/com.byd.aeri.caranywhere.png — NekoMua
+app/res/com.byd.sea.png — woshixiajun
+app/res/com.byyoung.setting.png — HHXXYY123
+app/res/com.caict.xingchengka.png — fankes, by32mu
+app/res/com.cainiao.wireless.png — fankes
+app/res/com.cam.geely.png — fankes, NekoMua
+app/res/com.campmobile.snowcamera.png — fankes, by32mu, jasongzy
+app/res/com.catlinks.app.png — zhoupu210
+app/manifest.json (com.ccb.longjiLife -> com.chinamworld.main)
+app/res/com.cctv.cctv5ultimate.png — NekoMua
+app/res/com.cctv.yangshipin.app.androidp.png — fankes, jasongzy
+app/res/com.cebbank.mobile.cemb.png — jeffrey, 09277632
+app/res/com.cfmoto.png — fankes, 770317429
+app/manifest.json (com.cgbchina.xpt -> com.cs_credit_bank)
+app/res/com.changan.uni.png — WuLve
+app/res/com.chaoxing.mobile.png — fankes
+app/res/com.chaozh.iReaderFree.png — fankes
+app/res/com.chehejia.livis.png — oosl
+app/res/com.china3s.android.png — NekoMua
+app/res/com.chinamcloud.wangjie.a3283eba9fbb2be252ff95aa8df491a9e.png — mos1tech
+app/res/com.chinamobile.mcloud.png — NekoMua
+app/res/com.chinamworld.bocmbci.png — scrpr, fankes
+app/res/com.chinamworld.main.png — fankes
+app/res/com.chinarainbow.tft.png — CredBenz
+app/res/com.chinatelecom.bestpayclient.png — fankes, by32mu, jasongzy
+app/res/com.chinatower.tthd.png — plplpmmmmh
+app/res/com.cib.cibmb.png — NekoMua
+app/res/com.cib.xyk.png — fankes, jbwjzcuv
+app/res/com.citiccard.mobilebank.png — NekoMua
+app/res/com.clipboard.manager.png — ZhangCe
+app/res/com.cloudpower.netsale.activity.png — zintine
+app/res/com.cmbc.cc.mbank.png — li0625
+app/res/com.cmbchina.amoffice.png — NekoMua
+app/res/com.cmbchina.ccd.pluto.cmbActivity.png — HeMing505, piscesmk2013
+app/res/com.cmcc.cmvideo.png — dreamy
+app/res/com.cmcc.hebao.png — NekoMua
+app/res/com.cmi.jegotrip.png — gddhy
+app/res/com.cmri.ercs.yqx.png — fankes
+app/res/com.cmri.universalapp.png — Qinyixiansheng
+app/res/com.cmstop.shaoxing.png — mos1tech
+app/res/com.cn21.ecloud.png — PedroZ
+app/res/com.cndatacom.campus.cdccportalgd.png — SRainerc
+app/res/com.codoon.gps.png — fankes
+system/coloros/res/com.coloros.alarmclock.png — fankes
+system/coloros/res/com.coloros.assistantscreen.png — fankes
+system/coloros/res/com.coloros.calendar.png — PedroZ
+system/coloros/res/com.coloros.codebook.png — fankes
+system/coloros/res/com.coloros.digitalwellbeing.png — fankes
+system/coloros/res/com.coloros.familyguard.png — PedroZ
+system/coloros/res/com.coloros.findmyphone.png — fankes
+system/coloros/res/com.coloros.gallery3d.png — lns103
+system/coloros/res/com.coloros.note.png — a1623382
+system/coloros/res/com.coloros.operationManual.png — oosl
+system/coloros/res/com.coloros.phonemanager.png — fankes
+system/coloros/res/com.coloros.sceneservice.png — fankes
+system/coloros/res/com.coloros.screenrecorder.png — fankes
+system/coloros/res/com.coloros.securitypermission.png — fankes
+system/coloros/res/com.coloros.sharescreen.png — fankes
+system/coloros/res/com.coloros.shortcuts.png — fankes
+system/coloros/res/com.coloros.soundrecorder.png — NekoMua
+system/common/manifest.json (com.coloros.weather.service -> com.miui.weather2)
+system/common/manifest.json (com.coloros.weather2 -> com.miui.weather2)
+app/res/com.coolapk.market.png — fankes
+app/res/com.cotticoffee.cotticlient.png — NekoMua
+app/res/com.crgt.ilife.png — HeMing505
+app/res/com.cs_credit_bank.png — NekoMua
+app/res/com.csair.mbp.png — NekoMua
+app/res/com.csii.hrxj.png — woshixiajun
+app/manifest.json (com.csii.jsbank.zxyh -> cn.jsb.china)
+app/res/com.csii.tianjin.mobilebank.png — uselessbug
+app/res/com.ct.client.png — Ondiep, fankes
+app/res/com.ctq.qmchat.png — fankes, zxygood
+app/res/com.cubic.autohome.png — fankes
+app/res/com.cupidapp.live.png — Sakitami
+app/res/com.czb.chezhubang.png — NekoMua
+app/res/com.dada.mobile.android.png — fankes
+app/res/com.dahua.leapmotor.png — NekoMua
+app/res/com.daimajia.gold.png — fankes
+app/res/com.danlan.xiaolan.png — NekoMua
+app/res/com.deepseek.chat.png — cbwutuobang
+app/res/com.dianping.v1.png — fankes, piscesmk2013
+app/res/com.dianshijia.tvlive.png — mos1tech
+app/res/com.dianyun.pcgo.png — NekoMua
+app/manifest.json (com.didi.es.psngr -> com.sdu.didi.psnger) — fankes, zweidyx
+app/res/com.dongqiudi.news.png — NekoMua, chiyema
+app/res/com.douban.frodo.png — Gregorywx
+app/res/com.dragon.read.png — fankes
+app/res/com.dreame.movahome.png — fankes, pstop
+app/res/com.dreame.smartlife.png — parzival
+app/res/com.dudiangushi.dudiangushi.png — fankes
+app/res/com.duitang.main.png — qianqianNotqianqian
+app/res/com.duokan.reader.png — fankes
+app/res/com.duolingo.png — NekoMua
+app/res/com.duorong.smarttool.png — NekoMua
+app/res/com.duowan.kiwi.png — fankes
+app/res/com.duozhuayu.dejavu.png — fankes, Taylorc0804
+app/res/com.dw.btime.png — TimeRainStarSky
+app/res/com.dx.workhelper.png — zxygood
+app/res/com.eastmoney.android.berlin.png — oosl
+app/res/com.ebank.creditcard.png — NekoMua
+app/res/com.ecitic.bank.mobile.png — NekoMua
+app/res/com.eco.global.app.png — leoli
+app/res/com.edifier.edifierconnect.png — qli5208, KanzakiZukasa
+app/res/com.eg.android.AlipayGphone.png — fankes, scrpr
+app/res/com.eoffcn.questions.png — fankes
+app/res/com.epicgames.portal.png — cybaijie
+app/res/com.estrongs.android.pop.png — Longli928
+app/res/com.eusoft.eudic.png — oosl
+app/res/com.eusoft.ting.en.png — HeMing505
+app/manifest.json (com.eusoft.ting.fr -> com.eusoft.ting.en) — HeMing505, scrpr
+app/manifest.json (com.example.businesshall -> com.greenpoint.android.mc10086.activity) — NekoMua
+app/res/com.fanli.android.apps.png — fankes, KIITTID
+app/res/com.farplace.farpush.png — fankes, NekoMua
+app/res/com.fcbox.hiveconsumer.png — HeMing505
+app/res/com.fdbank.newmobile.png — uselessbug
+app/res/com.fdg.flashplay.farsee.png — HeMing505
+app/res/com.feeyo.vz.pro.cdm.png — NekoMua
+app/res/com.feiniaobt.png — fankes
+app/res/com.fenbi.android.servant.png — SRainerc
+system/coloros/res/com.finshell.wallet.png — fankes
+app/res/com.firebear.androil.png — fankes, keyanemo
+app/res/com.fiveplay.png — ovovov
+app/res/com.flightmanager.view.png — YifePlayte, naicfeng
+app/res/com.follow.clash.png — 2cc
+app/res/com.fooview.android.fooview.png — fankes
+app/res/com.forms.png — uselessbug
+app/res/com.ft07.serverchan.app3.server_app3.png — PianCat
+app/res/com.galaxy.stock.png — fankes, lw-zg
+app/res/com.gamersky.png — HeMing505
+app/res/com.gaotu100.superclass.svg — Entr0pyN1
+app/res/com.garmin.android.apps.connectmobile.png — Ink
+app/res/com.garmin.android.apps.gccm.png — Ink
+app/res/com.geely.consumer.png — fankes, Taylorc0804
+app/res/com.geelygalaxy.customer.png — Albert-PDC
+app/res/com.gf.client.png — cybaijie
+app/manifest.json (com.gf.miaoda -> com.gf.client)
+app/res/com.github.jing332.tts_server_android.png — NekoMua
+app/res/com.github.kr328.clash.png — fankes
+app/res/com.github.metacubex.clash.meta.png — PianCat
+app/res/com.goertek.mosmobile.png — Mars
+app/res/com.gome.eshopnew.png — dreamy
+app/res/com.gopeed.png — 轻寒醉歌
+app/res/com.gorgeous.lite.png — wuyulunbijay
+app/res/com.gotokeep.keep.png — scrpr
+app/res/com.gree.greesmarthome.png — NekoMua
+app/res/com.greenpoint.android.mc10086.activity.png — sddpljx
+app/res/com.guotai.dazhihui.png — oosl
+app/res/com.guwendao.gwd.png — NekoMua
+app/res/com.gwdang.app.png — HeMing505
+app/res/com.gwm.fusion.png — ningge
+app/res/com.haier.uhome.uplus.png — troublewind
+app/res/com.haier.uhome.washer.png — NekoMua
+app/res/com.haizitong.hzt.jia.png — NekoMua
+app/res/com.handsgo.jiakao.android.png — fankes
+app/res/com.hanweb.android.sdzwfw.activity.png — NekoMua
+app/res/com.hanweb.android.zhejiang.activity.png — HeMing505
+app/res/com.hanweb.izhengzhou.android.png — NekoMua
+app/res/com.haodf.android.png — NekoMua
+app/res/com.henzanapp.miaomiaozhe.png — NekoMua
+app/res/com.hexin.plat.android.png — fankes
+app/res/com.hexin.zhanghu.png — NekoMua
+system/coloros/manifest.json (com.heytap.book -> com.heytap.reader) — fankes, 09277632
+system/coloros/res/com.heytap.browser.png — PedroZ, fankes
+system/coloros/res/com.heytap.cloud.png — fankes
+app/res/com.heytap.headset.png — PedroZ
+app/res/com.heytap.health.png — PedroZ
+system/coloros/res/com.heytap.market.png — fankes
+system/coloros/res/com.heytap.mcs.png — fankes
+system/coloros/res/com.heytap.music.png — NekoMua
+app/res/com.heytap.ocsp.client.png — oosl
+system/coloros/res/com.heytap.reader.png — fankes
+system/coloros/res/com.heytap.speechassist.png — fankes
+system/coloros/res/com.heytap.themestore.png — PedroZ, fankes
+system/coloros/manifest.json (com.heytap.vip -> com.oppo.usercenter)
+app/manifest.json (com.heytap.yoli -> com.miui.video)
+app/manifest.json (com.hihonor.cloudmusic -> com.netease.cloudmusic) — heinumin, lamprose, fankes
+game/manifest.json (com.hkmanjuu.azurlane.gp -> com.bilibili.azurlane)
+game/manifest.json (com.hkmanjuu.azurlane.gp.mc -> com.bilibili.azurlane)
+app/res/com.hnjiajie.zhixiaole.png — 09277632
+app/res/com.hollysmart.smart_beijinggovernmentaffairsplatform.png — zintine
+app/res/com.homelink.android.png — HeMing505
+app/res/com.homelink.im.png — PedroZ
+app/res/com.honeybee.newapp.png — bh39
+app/res/com.hoperun.intelligenceportal.png — NekoMua
+app/res/com.hori.smartcommunity.png — NekoMua
+app/res/com.hpbr.bosszhipin.png — fankes
+app/res/com.hsbank.mobilebank.png — uselessbug
+app/res/com.htinns.png — HeMing505
+app/res/com.huachenjie.shandong_school.png — 09277632
+app/res/com.huami.watch.hmwatchmanager.png — Moscaver
+app/res/com.huaruibank.android.hulubank.png — uselessbug
+app/res/com.huawei.appmarket.png — FEC_Sky
+app/res/com.huawei.health.png — PedroZ
+app/res/com.huawei.hwid.png — PedroZ
+app/res/com.huawei.smartaudio.png — fankes, keyanemo
+app/res/com.huawei.smarthome.png — plplpmmmmh
+app/res/com.huawei.welink.png — NekoMua
+app/manifest.json (com.huawei.works -> com.huawei.welink) — Ollie
+system/mios/res/com.huazz145push.png — fankes
+app/res/com.hunantv.imgo.activity.png — NekoMua
+app/res/com.hupu.games.png — sddpljx, naicfeng
+app/res/com.hupu.shihuo.png — fankes
+app/res/com.hustzp.com.xichuangzhu.png — Moscaver
+app/manifest.json (com.huya.kiwi -> com.duowan.kiwi)
+app/res/com.hxb.mobile.client.png — NekoMua
+app/res/com.hypergryph.skland.png — Ink
+app/res/com.icbc.png — fankes, naicfeng
+app/res/com.icbc.biz.elife.png — NekoMua
+app/res/com.icbc.elife.png — PedroZ
+app/res/com.icbc.im.png — fankes
+app/res/com.idaodan.video.factory.png — Promise0929
+app/res/com.ideal.flyerteacafes.png — oosl
+app/res/com.iflyrec.tjapp.png — scrpr
+app/res/com.iflytek.inputmethod.png — fankes
+system/mios/res/com.iflytek.inputmethod.miui.png — fankes
+app/res/com.iflytek.oshall.ahzwfw.png — fankes, zxygood
+app/res/com.ifreedomer.flix.png — ybhgl
+app/res/com.ikang.official.png — zintine
+app/res/com.immomo.momo.png — Longli928
+app/res/com.inspur.playwork.internet.png — fankes, haijiaoduimian
+app/res/com.ipc360home.png — NekoMua
+app/res/com.jarstones.jizhang.png — jyh9521
+app/res/com.jczy.voge.png — fankes, jially-creator
+app/res/com.jd.iots.png — NekoMua
+app/manifest.json (com.jd.jdlite -> com.jingdong.app.mall)
+app/res/com.jd.jrapp.png — fankes
+app/res/com.jd.jxj.png — NekoMua
+app/res/com.jd.pingou.png — fankes
+app/res/com.jdee.gwork.png — lyqzxy
+app/res/com.jin10.png — Ink
+app/res/com.jingdong.app.mall.png — fankes, YifePlayte
+app/res/com.jingyao.easybike.png — fankes, AzusaHana
+app/res/com.jiongji.andriod.card.png — Rock＆Z
+app/res/com.jiuwu.png — rskdenkai
+app/res/com.jiuyu.sptcc.cordova.png — fankes
+app/res/com.job.android.png — NekoMua, ylg-999
+app/res/com.jym.mallcom.jym.mall.png — fankes
+app/res/com.jzyd.coupon.png — fankes, KIITTID
+app/res/com.kaidishi.lock.png — Autines
+app/res/com.kdweibo.client.png — Amk326
+app/manifest.json (com.kingpoint.gmcchh -> com.greenpoint.android.mc10086.activity) — sddpljx, PedroZ
+app/res/com.kingsoft.android.cat.png — 轻寒醉歌
+app/res/com.kingsoft.xiezuo.png — NekoMua
+app/res/com.kiteguard.png — fankes
+app/res/com.kmxs.reader.png — NekoMua
+app/res/com.kongfz.app.png — NekoMua
+app/res/com.koudai.weidian.buyer.png — NekoMua
+app/res/com.ksxxzk.edu.png — 09277632
+app/res/com.kuaikan.comic.png — NekoMua
+app/manifest.json (com.kuaishou.nebula -> com.smile.gifmaker)
+app/res/com.kuangxiangciweimao.novel.png — fankes
+app/res/com.kugou.android.png — fankes
+app/res/com.kugou.android.lite.png — fankes, dreamy
+app/res/com.kurogame.kjq.png — ybhgl
+app/res/com.kwai.videoeditor.png — Mc-user1688
+app/manifest.json (com.kylin.read -> com.phoenix.read) — zhuwentao3874046612
+app/res/com.lalamove.huolala.client.png — Mars
+app/res/com.landray.kkplus.png — ningge
+app/res/com.lanjinger.choiassociatedpress.png — 2xSir
+app/res/com.larus.nova.png — 月月, Giresharu
+system/mios/res/com.lbe.security.miui.png — sddpljx
+app/res/com.leisu.sports.png — NekoMua
+app/res/com.lemon.lv.png — fankes
+app/res/com.lenovo.club.app.png — troublewind
+app/res/com.lenovo.smartpan.png — gddhy
+app/res/com.lerist.fakelocation.png — parules
+app/res/com.lianjia.beike.png — fankes
+app/res/com.lietou.mishu.png — NekoMua
+app/res/com.lingkou.leetcode.png — NekoMua
+app/res/com.lingti.android.ns.png — NekoMua
+app/res/com.liveyap.timehut.png — NekoMua
+app/res/com.lockin.loock.png — parzival
+app/res/com.lofter.android.png — MisakiAkeno233, jasongzy
+app/res/com.lucky.luckyclient.png — PedroZ
+app/res/com.luna.music.png — NekoMua
+app/res/com.lynkco.customer.png — fankes
+app/res/com.magicalstory.AppStore.png — hxh34, G31415
+app/res/com.maidu.gkld.png — SRainerc
+app/res/com.maimemo.android.momo.png — PedroZ
+app/res/com.manmanbuy.bijia.png — fankes
+app/res/com.max.xiaoheihe.png — SRainerc, NekoMua
+app/res/com.maxxipoint.android.png — HeMing505
+app/res/com.mc.miband1.png — PedroZ
+app/res/com.mcdonalds.gma.cn.png — scrpr
+app/res/com.meituan.retail.v.android.png — NekoMua
+system/mios/res/com.mfashiongallery.emag.png — fankes
+app/res/com.mfcloudcalculate.networkdisk.png — NekoMua, FEC_Sky
+app/res/com.mfw.roadbook.png — NekoMua
+app/res/com.mi.car.mobile.png — wanghr2000, Matt0o0
+app/res/com.mi.earphone.png — fankes
+app/res/com.mi.health.png — fankes, PianCat
+game/manifest.json (com.miHoYo.GenshinImpact -> com.miHoYo.Yuanshen)
+game/res/com.miHoYo.Yuanshen.png — fankes
+game/res/com.miHoYo.enterprise.NGHSoD.png — fankes
+game/res/com.miHoYo.hkrpg.png — NekoMua, ZzzZzh
+game/manifest.json (com.miHoYo.ys.bilibili -> com.miHoYo.Yuanshen) — fankes, heming505
+game/manifest.json (com.miHoYo.ys.mi -> com.miHoYo.Yuanshen)
+app/res/com.microsoft.emmx.png — NekoMua
+app/res/com.microsoft.office.outlook.png — NekoMua
+app/res/com.midea.ai.appliances.png — NekoMua
+app/res/com.midea.vm.washer.png — NekoMua
+app/res/com.mihoyo.hyperion.png — fankes
+system/mios/manifest.json (com.milink.service -> com.xiaomi.mirror) — fankes
+system/mios/res/com.mipay.wallet.png — PedroZ, sddpljx
+system/mios/res/com.miui.audiomonitor.png — Mars, fankes
+system/mios/res/com.miui.bugreport.png — fankes, jasongzy
+system/mios/res/com.miui.cloudservice.png — fankes, jasongzy
+system/mios/res/com.miui.fm.png — ghcsd
+system/mios/res/com.miui.gallery.png — parules
+system/mios/manifest.json (com.miui.miservice -> com.miui.bugreport)
+system/mios/res/com.miui.mishare.connectivity.png — fankes
+system/mios/res/com.miui.misound.png — fankes
+system/mios/res/com.miui.newhome.png — fankes
+system/mios/res/com.miui.password.png — MOCHbbb
+system/mios/res/com.miui.personalassistant.png — Illustar0
+system/mios/res/com.miui.player.png — naicfeng, fankes
+system/mios/res/com.miui.securitycenter.png — fankes
+system/mios/res/com.miui.systemAdSolution.png — fankes
+system/mios/res/com.miui.thirdappassistant.png — HeMing505
+system/mios/res/com.miui.tsmclient.png — sddpljx
+app/res/com.miui.video.png — fankes
+system/mios/res/com.miui.voiceassist.png — fankes
+system/mios/res/com.miui.voicetrigger.png — HeMing505
+system/common/res/com.miui.weather2.png — fankes
+app/res/com.mm.android.lc.png — NekoMua
+app/res/com.modian.app.png — heinumin, PianCat
+app/res/com.moji.mjweather.png — ybhgl
+app/res/com.moomoo.trade.png — cybaijie
+app/res/com.moonshot.kimichat.png — 09277632
+app/res/com.moutai.mall.png — Duanchuyang
+app/res/com.mtb.png — uselessbug
+app/res/com.multibyte.esender.jiedian.png — NekoMua
+app/res/com.mutangtech.qianji.png — Illustar0
+app/res/com.mxbc.mxsa.png — HeMing505
+app/res/com.mxchip.petmarvel.png — NekoMua
+app/res/com.mybank.android.phone.png — uselessbug
+app/res/com.mylrc.mymusic.png — Longli928
+app/res/com.myzaker.ZAKER_Phone.png — NekoMua
+app/res/com.navinfo.gwead.png — NekoMua
+app/res/com.nbbank.png — NekoMua
+system/coloros/res/com.nearme.gamecenter.png — PedroZ
+app/res/com.netease.android.cloudgame.png — NekoMua
+app/res/com.netease.buff.png — NekoMua
+app/res/com.netease.cloudmusic.png — lamprose, fankes
+app/manifest.json (com.netease.cloudmusic.iot -> com.netease.cloudmusic) — lishengshang
+app/manifest.json (com.netease.cloudmusic.lite -> com.netease.cloudmusic)
+app/res/com.netease.edu.ucmooc.png — fankes
+app/res/com.netease.gl.png — HeMing505
+app/res/com.netease.huajia.png — PianCat
+app/res/com.netease.mail.png — naicfeng, fankes
+app/manifest.json (com.netease.mobimail -> com.netease.mail) — naicfeng, fankes, NekoMua
+app/res/com.netease.newsreader.activity.png — Basstorm
+game/res/com.netease.party.png — Mc-user1688
+game/manifest.json (com.netease.party.mi -> com.netease.party)
+game/res/com.netease.sky.png — leoli
+game/manifest.json (com.netease.sky.mi -> com.netease.sky)
+game/manifest.json (com.netease.sky.nearme.gamecenter -> com.netease.sky)
+game/manifest.json (com.netease.sky.vivo -> com.netease.sky)
+app/res/com.netease.snailread.png — fankes
+app/res/com.netease.uu.png — sddpljx
+app/res/com.netease.uuremote.svg — weinaoa
+app/res/com.netease.uurouter.png — sddpljx
+game/res/com.netease.x19.png — xiaoxian9872025-afk
+app/res/com.netease.yanxuan.png — fankes
+app/res/com.nfdaily.nfplus.png — SRainerc
+app/res/com.nintendo.znsa.png — Giresharu
+app/res/com.niu.cloud.png — Absinthe
+app/res/com.njh.biubiu.png — HeMing505
+app/res/com.nowcasting.activity.png — PedroZ
+app/manifest.json (com.nowcasting.huawei -> com.nowcasting.activity) — PedroZ, NekoMua
+app/res/com.nowcoder.app.florida.png — NekoMua, ylg-999
+app/res/com.omarea.vtools.png — G31415
+system/coloros/res/com.oneplus.bbs.png — NekoMua
+system/coloros/res/com.oneplus.brickmode.png — fankes
+system/coloros/res/com.oneplus.member.png — oosl
+app/res/com.onethingcloud.android.png — Basstorm
+system/coloros/res/com.oplus.aicall.svg — Entr0pyN1
+system/coloros/res/com.oplus.aimemory.png — giresharu
+system/coloros/res/com.oplus.aiunit.png — plplpmmmmh
+system/coloros/manifest.json (com.oplus.audiomoniter -> com.oplus.audiomonitor) — NekoMua
+system/coloros/res/com.oplus.audiomonitor.png — 09277632
+system/coloros/res/com.oplus.battery.png — PedroZ, AzusaHana, fankes
+system/coloros/res/com.oplus.eyeprotect.png — oosl
+system/coloros/res/com.oplus.games.png — NekoMua
+system/coloros/res/com.oplus.linker.png — fankes
+system/coloros/res/com.oplus.nas.png — oosl
+system/coloros/res/com.oplus.ocar.png — CrazyBing-bro
+system/coloros/res/com.oplus.ota.png — fankes
+system/coloros/res/com.oplus.owork.png — ConleyFu
+system/coloros/res/com.oplus.screenrecorder.png — fankes, PedroZ
+system/coloros/res/com.oplus.securitypermission.png — oosl
+system/coloros/res/com.oplus.sos.png — plplpmmmmh
+system/coloros/res/com.oplus.subsys.svg — Entr0pyN1
+system/coloros/res/com.oplus.uxdesign.png — fankes
+system/coloros/res/com.oplus.vdc.png — oosl
+system/coloros/res/com.oppo.community.png — PedroZ
+app/res/com.oppo.store.png — fankes
+system/coloros/res/com.oppo.usercenter.png — fankes
+system/coloros/manifest.json (com.oppo.vip -> com.oppo.usercenter)
+app/res/com.oray.sunlogin.png — HeMing505
+app/res/com.p1.mobile.putong.png — fankes
+app/res/com.paypal.android.p2pmobile.png — rskdenkai
+app/res/com.peopledailychina.activity.png — fankes, jasongzy
+app/res/com.petkit.android.png — ZhangCe
+app/res/com.phoenix.read.png — lamprose
+app/res/com.pingan.carowner.png — fankes
+app/res/com.pingan.lifecircle.png — fankes
+app/res/com.pingan.paces.ccms.png — ovovov
+app/res/com.pingan.smt.png — oosl
+app/res/com.plan.kot32.tomatotime.png — NekoMua
+app/res/com.ponyemu.main.png — HeMing505
+app/res/com.psbc.mportal.png — parzival
+app/res/com.psyone.brainmusic.png — fankes
+app/res/com.pupumall.assistantx.png — plplpmmmmh
+app/res/com.pupumall.customer.png — fankes, troublewind
+app/res/com.puscene.client.png — HeMing505
+app/res/com.pushdeer.os.png — Basstorm
+app/res/com.pwrd.steam.esports.png — NekoMua
+app/res/com.qeeyou.apps.android.onlinetreasure.png — Giresharu
+app/res/com.qidian.QDReader.png — fankes, jasongzy
+app/res/com.qiekj.user.png — lie-jiu
+app/res/com.qixin.mihuas.png — 李太白
+app/res/com.qiyi.video.png — fankes
+app/res/com.qq.ac.android.png — ek404-sk, dcvh556tfg, zhl020301
+app/res/com.qq.qcloud.png — fankes
+app/res/com.qq.reader.png — fankes
+game/res/com.qqgame.hlddz.png — lirkang
+app/res/com.quark.browser.png — NekoMua
+app/res/com.quark.clouddrive.png — ZhangCe
+system/coloros/manifest.json (com.realmecomm.app -> com.oppo.community) — PedroZ, fankes
+app/res/com.realtech.xiaocan.png — HeMing505
+app/res/com.rookery.courier.png — fankes, Zori9527
+app/res/com.routon.edurelease.png — Autines
+app/res/com.ruanmei.ithome.png — sddpljx, naicfeng
+app/res/com.ruanmei.yaozhi.png — Ink
+app/res/com.ruguoapp.jike.png — fankes, jasongzy
+app/res/com.rytong.ceair.png — Gregorywei
+app/res/com.saicmotor.mg.png — fankes, 770317429
+app/res/com.sangfor.vpn.client.phone.png — lns103
+app/res/com.sankuai.meituan.png — fankes, Gregorywx
+app/manifest.json (com.sankuai.meituan.dispatch.crowdsource -> com.sankuai.meituan.takeoutnew) — fankes, Gregorywx, NekoMua, Yan546
+app/manifest.json (com.sankuai.meituan.enterprise -> com.sankuai.meituan) — oosl
+app/manifest.json (com.sankuai.meituan.meituanwaimaibusiness -> com.sankuai.meituan.takeoutnew) — fankes, Gregorywx, NekoMua
+app/manifest.json (com.sankuai.meituan.merchant -> com.sankuai.meituan)
+app/res/com.sankuai.meituan.takeoutnew.png — fankes, Gregorywx
+app/res/com.sankuai.movie.png — NekoMua
+app/manifest.json (com.sankuai.moviepro -> com.sankuai.movie) — NekoMua, Moscaver
+app/res/com.sankuai.xmpp.png — zhizhi-web
+app/res/com.sankuai.youxuan.png — Ink
+app/res/com.sanron.twspopup.png — fankes
+app/res/com.sdu.didi.psnger.png — fankes
+app/res/com.sencent.mm.png — Charles112
+app/res/com.sf.activity.png — PedroZ
+app/res/com.sf.tf.png — sheisloveyeah
+app/res/com.sfacg.png — fankes
+app/res/com.sgcc.wsgw.cn.png — plplpmmmmh
+app/res/com.shanbay.news.png — Moscaver
+app/res/com.shanbay.sentence.png — NekoMua
+game/res/com.shenlan.m.reverse1999.png — Amk326
+app/res/com.shibaqiang.forum.png — NekoMua
+app/res/com.shixiseng.activity.png — NekoMua
+app/res/com.shizhuang.duapp.png — fankes
+app/res/com.showstartfans.activity.png — hongyf233
+app/res/com.sina.weibo.png — fankes, ovovov
+app/res/com.sing.client.png — Longli928
+app/res/com.singularity.tiangong.png — 09277632
+app/res/com.sinovatech.unicom.ui.png — sddpljx
+app/res/com.slkj.paotui.worker.png — NekoMua
+app/res/com.smartisan.notes.png — fankes, jasongzy
+app/res/com.smartisanos.smartfolder.aoa.png — fankes
+app/res/com.smile.gifmaker.png — PedroZ, fankes
+app/res/com.smk.png — HeMing505
+app/res/com.smzdm.client.android.png — lamprose, fankes
+app/res/com.snda.wifilocating.png — NekoMua
+app/res/com.soft.blued.png — sY-2840216, fankes, lns103
+app/res/com.sohu.sohuvideo.png — HeMing505
+app/res/com.sohu.supermarie.png — Mars, fankes
+app/res/com.sony.store.china.png — cybaijie
+app/res/com.spdbccc.app.png — NekoMua
+app/res/com.srcbox.file.png — HeMing505
+app/manifest.json (com.ss.android.article.lite -> com.ss.android.article.news)
+app/res/com.ss.android.article.news.png — fankes, ovovov
+app/res/com.ss.android.article.video.png — fankes
+app/res/com.ss.android.auto.png — fankes
+app/res/com.ss.android.lark.png — HeMing505
+app/res/com.ss.android.lark.kacrc.png — GOOOWEI
+app/res/com.ss.android.lark.kazdtq.png — fankes
+app/res/com.ss.android.merchant.png — fankes, jbwjzcuv
+app/res/com.ss.android.ugc.aweme.png — fankes, piscesmk2013, Tan
+app/manifest.json (com.ss.android.ugc.aweme.lite -> com.ss.android.ugc.aweme)
+app/manifest.json (com.ss.android.ugc.aweme.mobile -> com.ss.android.ugc.aweme)
+app/res/com.ss.android.ugc.lifeservices.png — fankes, 770317429
+app/manifest.json (com.ss.android.ugc.live -> com.ss.android.ugc.aweme) — Lewis liu
+app/res/com.ss.android.ugc.livelite.png — zzyym
+app/manifest.json (com.ss.android.ugc.trill -> com.ss.android.ugc.aweme)
+app/manifest.json (com.ss.android.yumme.video -> com.ss.android.ugc.aweme) — fankes, piscesmk2013, Tan, xiaotian2333
+app/res/com.starbucks.cn.png — NekoMua
+app/res/com.suda.yzune.wakeupschedule.png — fankes, Ikmjun
+app/res/com.sundiro.honda.electric.png — oosl
+app/res/com.suning.mobile.ebuy.png — FEC_Sky
+app/res/com.sup.android.superb.png — fankes
+app/res/com.superelement.pomodoro.png — NekoMua
+app/res/com.svw.sc.mos.png — fankes, 770317429
+app/res/com.sw.oa.png — 巫友
+app/res/com.szkj.smartwork.yunzj.png — fankes, zxygood
+app/res/com.szt.pay.png — NekoMua
+app/res/com.szwl.lock.png — fankes, Taylorc0804
+app/res/com.szzc.png — parules
+app/res/com.t3go.passenger.png — NekoMua
+app/res/com.taobao.etao.png — fankes
+app/res/com.taobao.idlefish.png — PedroZ, fankes
+app/res/com.taobao.litetao.png — NekoMua
+app/res/com.taobao.movie.android.png — HeMing505
+app/res/com.taobao.qianniu.png — NekoMua
+app/res/com.taobao.taobao.png — PedroZ, fankes
+app/res/com.taobao.trip.png — 轻寒醉歌
+app/res/com.taou.maimai.png — NekoMua, ylg-999
+app/res/com.taptap.png — fankes
+app/res/com.tdx.AndroidNew.png — ZhangCe
+app/res/com.teamtalk.im.png — fankes
+app/res/com.tencent.android.qqdownloader.png — NekoMua
+app/res/com.tencent.androidqqmail.png — fankes, PedroZ
+app/res/com.tencent.cmocmna.png — HeMing505
+app/res/com.tencent.edu.png — leoli
+app/res/com.tencent.gamecommunity.png — HeMing505
+app/res/com.tencent.gamehelper.dnf.png — Ondiep
+app/res/com.tencent.gamehelper.smoba.png — fankes
+app/res/com.tencent.hunyuan.app.chat.png — 月月
+game/res/com.tencent.jkchess.png — fankes
+app/res/com.tencent.karaoke.png — PedroZ
+game/res/com.tencent.lolm.png — fankes
+app/res/com.tencent.map.png — NekoMua
+app/res/com.tencent.mm.png — fankes
+app/res/com.tencent.mobileqq.png — fankes
+app/res/com.tencent.mp.png — Giresharu
+app/res/com.tencent.mtt.png — fankes
+app/res/com.tencent.news.png — fankes
+app/res/com.tencent.nijigen.png — fankes
+app/manifest.json (com.tencent.qqlite -> com.tencent.mobileqq) — fankes, NekoMua
+app/res/com.tencent.qqlive.png — fankes
+app/manifest.json (com.tencent.qqlivei18n -> com.tencent.qqlive) — fankes, NekoMua
+app/res/com.tencent.qqmusic.png — fankes, naicfeng
+app/res/com.tencent.qqsports.png — fankes
+app/res/com.tencent.qt.qtl.png — fankes
+app/res/com.tencent.qt.sns.png — fankes, by32mu
+app/res/com.tencent.tgclub.png — Mc-user1688
+app/res/com.tencent.tim.png — fankes
+game/manifest.json (com.tencent.tmgp.bilibili.blhx -> com.bilibili.azurlane)
+game/res/com.tencent.tmgp.cod.png — 09277632
+game/res/com.tencent.tmgp.pubgmhd.png — fankes
+game/res/com.tencent.tmgp.sgame.png — lamprose, fankes
+app/manifest.json (com.tencent.voov -> com.tencent.wemeet.app) — fankes, Kaeisol
+app/manifest.json (com.tencent.wechatkids -> com.tencent.mm) — NekoMua
+app/res/com.tencent.wemeet.app.png — fankes
+app/res/com.tencent.weread.png — SRainerc
+app/res/com.tencent.wetype.png — hongyf233, fankes
+app/res/com.tencent.wework.png — fankes
+app/res/com.tencent.weworklocal.png — NekoMua
+app/res/com.tencent.workbuddy.app.png — wangershu
+app/res/com.tennisrn.png — sheisloveyeah
+app/res/com.teslamotors.tesla.png — NekoMua
+app/res/com.tfsmy.apps.android.tfsmy.png — parules
+app/res/com.theotino.chinadaily.png — scrpr
+app/res/com.thestore.main.png — PedroZ
+app/res/com.tianyancha.skyeye.png — HeMing505
+system/common/res/com.tick.service.png — oosl
+app/manifest.json (com.ticktick.task -> cn.ticktick.task)
+app/res/com.tieyou.train.ark.png — NekoMua
+app/res/com.tipsoon.android.png — NekoMua
+app/res/com.tmall.wireless.png — NekoMua
+app/res/com.tmri.app.main.png — fankes
+app/res/com.tongcheng.android.png — PedroZ
+app/res/com.toyota.ftmsApp.png — sakura633
+app/res/com.trainnote.rn.png — fankes, IsaacWangTT
+app/res/com.ttxapps.autosync.png — Z2549
+app/res/com.tuya.smartiot.png — fankes, by32mu
+app/res/com.tyg.tygsmart.png — hxh34
+app/res/com.ugreen.pro.png — Taylorc0804
+app/res/com.umetrip.android.msky.app.png — fankes
+app/manifest.json (com.umetrip.android.msky.huawei -> com.umetrip.android.msky.app) — fankes, PedroZ
+app/res/com.uneed.yuni.png — TOBY
+app/res/com.unexpected.traffic.png — NekoMua
+app/res/com.unexpected.ts.png — NekoMua
+app/res/com.unionpay.png — fankes, scrpr, ovovov
+app/res/com.unnoo.quan.png — NekoMua
+app/res/com.uu898.uuhavequality.png — rd0293
+app/res/com.valvesoftware.android.steam.friendsui.png — NekoMua
+app/res/com.vanke.activity.png — Misutesu
+app/res/com.vgjump.jump.png — sddpljx, naicfeng
+app/res/com.videogo.png — fankes
+app/res/com.vmos.pro.png — dreamy
+app/res/com.voyah.fassistant.png — lyqzxy
+app/res/com.vphonegaga.titan.png — fankes
+app/res/com.waimaiii.waimaiii.png — catsimple
+app/res/com.wallstreetcn.news.png — NekoMua
+app/res/com.wangc.bill.png — fankes, lw-zg
+app/res/com.wangc.todolist.png — fankes
+app/res/com.webank.wemoney.png — NekoMua, ylg-999
+app/res/com.weico.international.png — fankes, Gregorywx
+app/res/com.weilaishanhai.oopz.png — Kaeisol
+app/res/com.wemomo.tietie.png — weinaoa
+app/res/com.whrcbank.mbank.png — NekoMua
+app/res/com.windyty.android.png — Zori9527
+app/res/com.wisedu.cpdaily.png — scrpr, fankes
+app/res/com.wondershare.spotmau.png — NekoMua
+app/res/com.wondertek.paper.png — NekoMua
+app/res/com.wsecar.wsjc.png — Hepcatw
+app/res/com.wuba.png — fankes
+app/res/com.wuba.zhuanzhuan.png — NekoMua
+app/res/com.wudaokou.hippo.png — NekoMua, Gregorywei
+app/res/com.x2era.xcloud.app.png — HeMing505
+app/res/com.xayah.databackup.png — leoli
+app/manifest.json (com.xayah.databackup.foss -> com.xayah.databackup) — leoli, fankes, X5426X
+app/manifest.json (com.xayah.databackup.premium -> com.xayah.databackup) — leoli, fankes, X5426X
+app/res/com.xgimi.zhushou.png — NekoMua
+app/res/com.xhey.xcamera.png — Ink
+app/res/com.xiachufang.png — HeMing505
+app/res/com.xiaodigu.app.png — NekoMua
+app/res/com.xiaoe.client.png — NekoMua
+system/mios/res/com.xiaomi.aiasst.service.png — parules
+system/mios/res/com.xiaomi.aiasst.vision.png — NekoMua
+system/mios/manifest.json (com.xiaomi.aireco -> com.miui.voiceassist) — fankes, HuaJi2333DaDa
+system/mios/res/com.xiaomi.bluetooth.png — fankes
+system/mios/res/com.xiaomi.drivemode.png — fankes
+system/mios/res/com.xiaomi.gamecenter.png — fankes, parules
+system/mios/manifest.json (com.xiaomi.gamecenter.sdk.service -> com.xiaomi.gamecenter) — parules
+app/res/com.xiaomi.hm.health.png — fankes
+app/res/com.xiaomi.jr.png — fankes
+system/mios/res/com.xiaomi.market.png — fankes, jasongzy
+app/res/com.xiaomi.mico.png — NekoMua
+system/mios/res/com.xiaomi.migameservice.png — fankes
+app/res/com.xiaomi.mimobile.png — Longli928
+system/mios/res/com.xiaomi.mirror.png — PedroZ, parules
+system/mios/manifest.json (com.xiaomi.misettings -> com.android.settings) — fankes
+app/res/com.xiaomi.router.png — fankes
+app/res/com.xiaomi.shop.png — lamprose, fankes, NekoMua
+system/mios/res/com.xiaomi.simactivate.service.png — fankes
+app/res/com.xiaomi.smarthome.png — fankes
+app/res/com.xiaomi.superhexa.png — zzyym
+system/mios/res/com.xiaomi.vipaccount.png — lamprose, fankes
+app/res/com.xiaomi.wearable.png — fankes, jasongzy
+app/res/com.xiaomi.youpin.png — lamprose, fankes
+app/res/com.xiaopeng.mycarinfo.png — AdenXie
+app/res/com.xiaoxun.xun.png — NekoMua
+app/res/com.ximalaya.ting.android.png — fankes, piscesmk2013
+app/res/com.xindong.rocket.png — scrpr
+app/res/com.xingin.xhs.png — fankes, ovovov
+app/manifest.json (com.xinhang.mobileclient -> com.greenpoint.android.mc10086.activity) — fankes, sddpljx
+app/res/com.xs.fm.png — NekoMua
+app/res/com.xt.retouch.png — fankes
+app/res/com.xtc.watch.png — mingxitang
+app/res/com.xuanke.kaochong.png — PedroZ
+app/res/com.xueqiu.android.png — fankes
+app/res/com.xuetangx.ykt.png — Sakitami
+app/res/com.xuexiaoyi.xxy.png — fankes, by32mu
+app/res/com.xunlei.downloadprovider.png — SRainerc
+app/res/com.xunmeng.merchant.png — Ink
+app/res/com.xunmeng.pinduoduo.png — fankes
+app/manifest.json (com.xwtec.sd.mobileclient -> com.greenpoint.android.mc10086.activity) — Sontrol
+app/manifest.json (com.yantu.viphd -> com.yantu.ytvip)
+app/res/com.yantu.ytvip.png — leoli
+app/res/com.yaya.zone.png — Ink
+app/res/com.yealink.vc.mobile.png — fankes, haijiaoduimian
+app/res/com.yek.android.kfc.activitys.png — scrpr
+app/res/com.yek.android.uniqlo.png — HeMing505
+app/res/com.yf.smart.coros.dist.png — Kyuofox
+app/res/com.ygkj.chelaile.standard.png — fankes
+app/res/com.yiban.app.png — 09277632
+app/res/com.yibasan.lizhifm.png — fankes
+app/res/com.yiche.autoeasy.png — NekoMua
+app/res/com.yifu.hcm.png — fankes, zxygood
+app/res/com.yikaobang.yixue.png — HeMing505
+app/res/com.yingsheng.hayloufun.png — NekoMua
+app/res/com.yipiao.png — NekoMua
+app/res/com.yitong.mbank.png — NekoMua
+app/res/com.yitong.mbank.psbc.png — dreamy
+app/res/com.yitong.zjrc.mfs.android.png — fankes
+game/manifest.json (com.yiwu.blhx.yx15 -> com.bilibili.azurlane)
+app/res/com.yiyou.ga.png — NekoMua
+app/res/com.yjs.android.png — L-zee
+app/res/com.ylmf.androidclient.png — fankes
+app/res/com.youdao.dict.png — NekoMua
+app/res/com.youdao.note.png — NekoMua
+app/res/com.youdao.translator.png — bh39
+app/res/com.youku.phone.png — PedroZ
+app/res/com.ypt.pay.png — Illustar0
+app/res/com.ysy.fivegswitcher.png — HeMing505
+app/res/com.yuedong.sport.png — parules
+app/res/com.yueme.itv.png — NekoMua
+app/res/com.yumc.phsuperapp.png — HeMing505
+app/res/com.yxer.packageinstalles.png — 66Leo66
+app/res/com.yy.dreamer.png — 轻寒醉歌
+app/manifest.json (com.yyw.box.androidclient -> com.ylmf.androidclient)
+app/res/com.zhaopin.social.png — fankes, jasongzy
+app/res/com.zhejiangdaily.png — mos1tech
+app/res/com.zhihu.android.png — PedroZ, fankes
+app/manifest.json (com.zhihu.android.lite -> com.zhihu.android) — PedroZ, fankes, Slinet6056
+app/manifest.json (com.zhiliaoapp.musically -> com.ss.android.ugc.aweme) — fankes, piscesmk2013, NekoMua, Tan
+app/manifest.json (com.zhiliaoapp.musically.go -> com.ss.android.ugc.aweme)
+app/res/com.zhumaonline.exercise.png — NekoMua
+app/res/com.ziroom.ziroomcustomer.png — HeMing505
+app/res/com.zjonline.yuecheng.png — mos1tech
+app/res/com.zmzx.college.search.png — leoli
+app/res/com.zol.android.png — NekoMua
+app/res/com.zwfw.YueZhengYi.png — Cheukfung
+app/res/com.zxunity.android.yzyx.png — oosl
+app/res/ctrip.android.view.png — lamprose, fankes
+app/res/de.bmw.connected.mobile20.cn.png — NekoMua
+app/res/deepal.com.cn.app.png — Ink
+app/res/dji.go.v5.png — fankes
+app/res/global.longbridge.app.android.png — cybaijie
+app/res/gofasting.fastingtracker.fasting.intermittentfasting.png — NekoMua
+app/res/gov.anzong.androidnga.png — yEs1do
+app/res/hello.litiaotiao.app.png — fankes, zxygood
+app/res/hub.lab.hsx.png — Kaeisol
+app/res/idm.internet.download.manager.plus.png — G31415
+app/res/info.muge.appshare.png — lamprose
+app/res/info.zamojski.soft.towercollector.png — CoelacanthusHex
+app/res/io.jagat.lite.png — Sakitami, NekoMua
+app/res/mark.via.gp.png — fankes, aa-ai-tech
+app/res/me.ele.png — lamprose, fankes
+app/res/me.ele.crowdsource.png — applome
+app/res/me.tangke.gamecores.png — zombieP
+app/res/mobi.w3studio.apps.android.shsmy.phone.png — NekoMua
+app/manifest.json (moye.wearqq.ce -> com.tencent.mobileqq) — fankes, NekoMua
+app/res/my.maya.android.png — Nyx-233, fankes, HecKai
+app/res/net.afdian.afdian.png — NekoMua
+app/res/net.ali213.YX.png — HeMing505
+app/res/net.evecom.android.mztapp.png — Giresharu
+app/res/net.haozaixian.png — 09277632
+system/common/manifest.json (net.oneplus.weather -> com.miui.weather2) — DdogezD
+app/res/net.thunderbird.android.png — Maj. Major Major Major
+app/res/net.treehollow.treehalo.app.png — scrpr
+app/res/net.whty.app.eyu.yangzhou.png — TOBY
+app/res/org.akanework.gramophone.png — 李太白
+app/res/org.breezyweather.png — Liyang
+app/res/org.moegirl.moegirlview.png — zzyym
+app/res/org.mozilla.firefox.png — Maj. Major Major Major
+app/res/org.telegram.group.png — 月月
+app/res/org.zywx.wbpalmstar.widgetone.uex11296876.png — rd0293
+app/res/se.footballaddicts.livescore.png — sheisloveyeah
+app/res/statusbar.lyric.png — fankes
+app/res/tc.everphoto.png — PedroZ
+app/res/top.coclyun.clipshare.png — Faith-Mian
+app/res/top.tdtt.news.png — fankes
+app/res/tv.acfundanmaku.video.png — scrpr, fankes
+app/res/tv.danmaku.bili.png — fankes, PedroZ
+app/manifest.json (tv.danmaku.bilibilihd -> tv.danmaku.bili)
+app/res/vz.com.png — NekoMua
+app/res/world.letsgo.booster.android.pro.png — daifiyum
+app/res/youqu.android.todesk.png — parules
+app/res/zb.s20190614095159591.png — inprivateme

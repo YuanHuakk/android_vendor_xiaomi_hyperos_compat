@@ -6,18 +6,24 @@ package com.android.server.notification;
 
 import android.annotation.Nullable;
 import android.app.Notification;
+import android.app.NotificationChannel;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PermissionInfo;
 import android.graphics.drawable.Icon;
+import android.net.Uri;
 import android.os.Binder;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.service.notification.StatusBarNotification;
+import android.util.ArrayMap;
 
 import com.android.internal.R;
 
 import java.util.HexFormat;
+import java.util.List;
 
 /** Recognizes the notification format used by the stock Xiaomi push broker on AOSP. */
 final class MiPushNotificationBridge {
@@ -123,5 +129,41 @@ final class MiPushNotificationBridge {
         }
         int icon = app.icon != 0 ? app.icon : app.logo;
         return icon != 0 ? Icon.createWithResource(target, icon) : summaryIcon;
+    }
+
+    static NotificationChannel copyChannel(NotificationChannel source, String channelId,
+            int importance, String targetPackage) {
+        final NotificationChannel channel = new NotificationChannel(channelId, source.getName(),
+                importance);
+        channel.setDescription(source.getDescription());
+        channel.enableLights(source.shouldShowLights());
+        channel.setLightColor(source.getLightColor());
+        if (source.getVibrationEffect() != null && source.getVibrationPattern() == null) {
+            channel.setVibrationEffect(source.getVibrationEffect());
+        } else {
+            channel.setVibrationPattern(source.getVibrationPattern());
+        }
+        channel.enableVibration(source.shouldVibrate());
+        channel.setShowBadge(source.canShowBadge());
+        final Uri sound = source.getSound();
+        if (sound == null || Settings.System.DEFAULT_NOTIFICATION_URI.equals(sound)
+                || (ContentResolver.SCHEME_ANDROID_RESOURCE.equals(sound.getScheme())
+                        && (targetPackage.equals(sound.getAuthority())
+                                || "android".equals(sound.getAuthority())))) {
+            channel.setSound(sound, source.getAudioAttributes());
+        }
+        return channel;
+    }
+
+    static void collectForwarded(List<NotificationRecord> records, int userId,
+            @Nullable Integer id, ArrayMap<String, StatusBarNotification> matching) {
+        for (NotificationRecord record : records) {
+            final StatusBarNotification sbn = record.getSbn();
+            if (sbn.getUserId() == userId && (id == null || sbn.getId() == id)
+                    && MiPushNotificationBridge.isForwarded(sbn.getPackageName(),
+                            sbn.getOpPkg(), sbn.getTag())) {
+                matching.put(sbn.getKey(), sbn);
+            }
+        }
     }
 }
