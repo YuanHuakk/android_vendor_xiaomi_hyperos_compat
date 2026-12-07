@@ -203,6 +203,16 @@ final class AthensBoseController {
         }
     }
 
+    void restoreEffects() {
+        if (!mStarted || mAppliedMode == OFF) {
+            return;
+        }
+        // The vendor engine can lose its settings while the media device stays the same.
+        mAppliedMode = UNCONFIGURED;
+        mAppliedSpatializerEngine = UNCONFIGURED;
+        refresh();
+    }
+
     void onSpatializerReset() {
         mAppliedSpatializerEngine = UNCONFIGURED;
         mAppliedSpatializerDevice = null;
@@ -481,14 +491,14 @@ final class AthensBoseController {
             final int rotation = mRotation == 0 ? 90 : mRotation;
             final String spatializerDevice = tuningDevice == null ? DEFAULT_SPEAKER_TUNING
                     : tuningDevice + (rotation == 270 ? "_270" : "_90");
-            if ((!spatializerDevice.equals(mAppliedSpatializerDevice)
-                    || rotation != mAppliedSpatializerRotation)
-                    && AthensBoseEffect.setSpatializerTuning(mSpatializer, spatializerDevice,
+            if ((spatializerDevice.equals(mAppliedSpatializerDevice)
+                    && rotation == mAppliedSpatializerRotation)
+                    || AthensBoseEffect.setSpatializerTuning(mSpatializer, spatializerDevice,
                             rotation)) {
                 mAppliedSpatializerDevice = spatializerDevice;
                 mAppliedSpatializerRotation = rotation;
+                tuningDevice = spatializerDevice;
             }
-            tuningDevice = spatializerDevice;
         } else {
             mAppliedSpatializerDevice = null;
         }

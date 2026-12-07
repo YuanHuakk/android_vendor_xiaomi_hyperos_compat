@@ -66,13 +66,23 @@ final class AthensBoseEffect {
     }
 
     static boolean setSpatializerEngine(SpatializerHelper spatializer, int engine) {
-        return spatializer.setEffectParameterIfAvailable(SPATIALIZER_PARAM_ENGINE, ints(engine));
+        return setSpatializerParameter(spatializer, SPATIALIZER_PARAM_ENGINE, ints(engine));
     }
 
     static boolean setSpatializerTuning(SpatializerHelper spatializer, String id, int rotation) {
-        return spatializer.setEffectParameterIfAvailable(SPATIALIZER_PARAM_ROTATION, ints(rotation))
-                && spatializer.setEffectParameterIfAvailable(
-                        SPATIALIZER_PARAM_TUNING_DEVICE, speakerTuningDevice(id));
+        return setSpatializerParameter(spatializer, SPATIALIZER_PARAM_ROTATION, ints(rotation))
+                && setSpatializerParameter(
+                        spatializer, SPATIALIZER_PARAM_TUNING_DEVICE, speakerTuningDevice(id));
+    }
+
+    private static boolean setSpatializerParameter(SpatializerHelper spatializer, int param,
+            byte[] value) {
+        try {
+            return spatializer.setEffectParameterIfAvailable(param, value);
+        } catch (IllegalStateException e) {
+            // The spatializer can be enabled before its output and effect engine are attached.
+            return false;
+        }
     }
 
     static byte[] dolbyProfile(int profile) {
