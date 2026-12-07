@@ -21,6 +21,7 @@ filegroup {
     name: "athens-hfcl-display-sources",
     srcs: [
         "display/java/com/android/server/display/brightness/clamper/AppWindowBrightnessPolicy.java",
+        "display/java/com/android/server/display/color/AthensColorController.java",
     ],
     path: "display/java",
     visibility: ["//frameworks/base/services/core:__pkg__"],
