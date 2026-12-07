@@ -264,7 +264,7 @@ final class AthensGameThermalController {
         try {
             final Display display = mDisplay.getDisplay(DEFAULT_DISPLAY);
             final ActivityTaskManager.RootTaskInfo task =
-                    AthensGameHdrController.getEligibleTask(display, mPower, mKeyguard);
+                    AthensGameHdrSupport.getEligibleTask(display, mPower, mKeyguard);
             if (task == null || task.userId != userId || !pkg.equals(task.topActivity.getPackageName())
                     || AthensJoyoseGameSession.foregroundLeaf(task, pkg) != taskId) {
                 return null;

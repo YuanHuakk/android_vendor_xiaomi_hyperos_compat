@@ -36,6 +36,7 @@ filegroup {
         "audio/java/com/android/server/audio/AthensBoseEffect.java",
         "audio/java/com/android/server/audio/AthensBoseGameTuning.java",
         "audio/java/com/android/server/audio/AthensBoseTuning.java",
+        "audio/java/com/android/server/audio/DolbyAtmosController.java",
     ],
     path: "audio/java",
     visibility: ["//frameworks/base/services/core:__pkg__"],
@@ -44,8 +45,12 @@ filegroup {
 filegroup {
     name: "athens-hfcl-services-sources",
     srcs: [
+        "services/java/com/android/server/app/AthensGameHdrSupport.java",
         "services/java/com/android/server/app/AthensStockGameSelection.java",
         "services/java/com/android/server/notification/MiPushNotificationBridge.java",
+        "services/java/com/android/server/pm/parsing/library/AthensPackageLibraries.java",
+        "services/java/org/infinityx/miuicompat/cpu/CpuCounters.java",
+        "services/java/org/infinityx/miuicompat/cpu/ProcStatCpuUsage.java",
     ],
     path: "services/java",
     visibility: ["//frameworks/base/services/core:__pkg__"],
@@ -73,6 +78,7 @@ filegroup {
         "services/java/com/android/server/wm/AthensFreeformUnpinGeometry.java",
         "services/java/com/android/server/wm/AthensMiniWindowState.java",
         "services/java/com/android/server/wm/AthensNormalFreeformGeometry.java",
+        "services/java/com/android/server/wm/AthensNormalFreeformLaunch.java",
     ],
     path: "services/java",
     visibility: ["//frameworks/base/services/core:__pkg__"],
@@ -91,7 +97,62 @@ filegroup {
 
 filegroup {
     name: "athens-hfcl-wlan-sources",
-    srcs: ["services/java/com/android/server/app/AthensGameWlanReadback.java"],
+    srcs: [
+        "services/java/com/android/server/app/AthensGameWlanReadback.java",
+        "services/java/com/android/server/app/AthensGameWlanSnapshotController.java",
+    ],
     path: "services/java",
     visibility: ["//frameworks/base/services/core:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-wlan-disabled-sources",
+    srcs: ["wlan/disabled/java/com/android/server/app/AthensGameWlanSnapshotController.java"],
+    path: "wlan/disabled/java",
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-am-sources",
+    srcs: ["services/java/com/android/server/am/AthensNfcProviderPolicy.java"],
+    path: "services/java",
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-provider-sources",
+    srcs: ["framework/java/android/content/AthensTsmProviderCompat.java"],
+    path: "framework/java",
+    visibility: ["//frameworks/base/core/java:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-systemui-sources",
+    srcs: ["systemui/src/com/android/systemui/statusbar/notification/icon/NotificationSmallIconLibrary.java"],
+    path: "systemui/src",
+    visibility: ["//frameworks/base/packages/SystemUI:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-screenrecord-sources",
+    srcs: ["systemui/src/com/android/systemui/screenrecord/AthensScreenRecordingPrompt.kt"],
+    path: "systemui/src",
+    visibility: ["//frameworks/base/packages/SystemUI:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-game-test-sources",
+    srcs: [
+        "tests/java/com/android/server/app/AthensFrameEnhancementControllerTest.java",
+        "tests/java/com/android/server/app/AthensJoyoseGameProfilesTest.java",
+    ],
+    path: "tests/java",
+    visibility: ["//frameworks/base/services/tests/servicestests:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-notification-test-sources",
+    srcs: ["tests/java/com/android/server/notification/MiPushNotificationBridgeTest.java"],
+    path: "tests/java",
+    visibility: ["//frameworks/base/services/tests/uiservicestests:__pkg__"],
 }
