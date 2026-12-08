@@ -18,6 +18,7 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PermissionInfo;
+import android.content.res.Resources;
 import android.graphics.drawable.Icon;
 import android.service.notification.StatusBarNotification;
 
@@ -75,35 +76,38 @@ public class MiPushNotificationBridgeTest {
     }
 
     @Test
-    public void checksFeatureUserUidSystemFlagAndSignature() throws Exception {
+    public void checksProductConfigUserUidSystemFlagAndSignature() throws Exception {
+        Context context = mock(Context.class);
+        Resources resources = mock(Resources.class);
+        when(context.getResources()).thenReturn(resources);
         PackageManager pm = mock(PackageManager.class);
         ApplicationInfo broker = new ApplicationInfo();
         broker.flags = ApplicationInfo.FLAG_SYSTEM;
         broker.uid = XMSF_UID;
-        when(pm.hasSystemFeature(MiPushNotificationBridge.FEATURE)).thenReturn(true);
+        when(resources.getBoolean(R.bool.config_enableMiPushNotificationForwarding)).thenReturn(true);
         when(pm.getApplicationInfoAsUser(XMSF, 0, 0)).thenReturn(broker);
         when(pm.getPackagesForUid(XMSF_UID)).thenReturn(new String[] {XMSF});
         when(pm.hasSigningCertificate(eq(XMSF), any(byte[].class),
                 eq(PackageManager.CERT_INPUT_SHA256))).thenReturn(true);
 
-        assertThat(MiPushNotificationBridge.isBrokerCaller(pm, XMSF_UID, 0)).isTrue();
-        assertThat(MiPushNotificationBridge.isBrokerCaller(pm, XMSF_UID, 10)).isFalse();
-        assertThat(MiPushNotificationBridge.isBrokerCaller(pm, TARGET_UID, 0)).isFalse();
+        assertThat(MiPushNotificationBridge.isBrokerCaller(context, pm, XMSF_UID, 0)).isTrue();
+        assertThat(MiPushNotificationBridge.isBrokerCaller(context, pm, XMSF_UID, 10)).isFalse();
+        assertThat(MiPushNotificationBridge.isBrokerCaller(context, pm, TARGET_UID, 0)).isFalse();
 
         when(pm.getPackagesForUid(XMSF_UID)).thenReturn(new String[] {XMSF, TARGET});
-        assertThat(MiPushNotificationBridge.isBrokerCaller(pm, XMSF_UID, 0)).isFalse();
+        assertThat(MiPushNotificationBridge.isBrokerCaller(context, pm, XMSF_UID, 0)).isFalse();
         when(pm.getPackagesForUid(XMSF_UID)).thenReturn(new String[] {XMSF});
         broker.flags = 0;
-        assertThat(MiPushNotificationBridge.isBrokerCaller(pm, XMSF_UID, 0)).isFalse();
+        assertThat(MiPushNotificationBridge.isBrokerCaller(context, pm, XMSF_UID, 0)).isFalse();
         broker.flags = ApplicationInfo.FLAG_SYSTEM;
         when(pm.hasSigningCertificate(eq(XMSF), any(byte[].class),
                 eq(PackageManager.CERT_INPUT_SHA256))).thenReturn(false);
-        assertThat(MiPushNotificationBridge.isBrokerCaller(pm, XMSF_UID, 0)).isFalse();
+        assertThat(MiPushNotificationBridge.isBrokerCaller(context, pm, XMSF_UID, 0)).isFalse();
 
         when(pm.hasSigningCertificate(eq(XMSF), any(byte[].class),
                 eq(PackageManager.CERT_INPUT_SHA256))).thenReturn(true);
-        when(pm.hasSystemFeature(MiPushNotificationBridge.FEATURE)).thenReturn(false);
-        assertThat(MiPushNotificationBridge.isBrokerCaller(pm, XMSF_UID, 0)).isFalse();
+        when(resources.getBoolean(R.bool.config_enableMiPushNotificationForwarding)).thenReturn(false);
+        assertThat(MiPushNotificationBridge.isBrokerCaller(context, pm, XMSF_UID, 0)).isFalse();
     }
 
     @Test

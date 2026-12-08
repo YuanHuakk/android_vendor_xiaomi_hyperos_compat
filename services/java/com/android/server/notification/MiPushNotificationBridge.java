@@ -28,7 +28,6 @@ import java.util.List;
 /** Recognizes the notification format used by the stock Xiaomi push broker on AOSP. */
 final class MiPushNotificationBridge {
     static final String BROKER = "com.xiaomi.xmsf";
-    static final String FEATURE = "org.infinityx.feature.MIPUSH_NOTIFICATION_FORWARDING";
     // Stock XMSF uses an untagged notification ID. Keep these IDs separate from the app's own.
     static final String FORWARDED_TAG = "com.android.server.notification.MiPushForwarded";
 
@@ -37,9 +36,10 @@ final class MiPushNotificationBridge {
 
     private MiPushNotificationBridge() {}
 
-    static boolean isBrokerCaller(PackageManager pm, int uid, int userId) {
+    static boolean isBrokerCaller(Context context, PackageManager pm, int uid, int userId) {
         if (!UserHandle.isApp(uid) || UserHandle.getUserId(uid) != userId
-                || !pm.hasSystemFeature(FEATURE)) {
+                || !context.getResources().getBoolean(
+                        R.bool.config_enableMiPushNotificationForwarding)) {
             return false;
         }
         return Binder.withCleanCallingIdentity(() -> {

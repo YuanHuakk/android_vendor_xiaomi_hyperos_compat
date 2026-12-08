@@ -123,7 +123,10 @@ filegroup {
 
 filegroup {
     name: "athens-hfcl-provider-sources",
-    srcs: ["framework/java/android/content/AthensTsmProviderCompat.java"],
+    srcs: [
+        "framework/java/android/app/AthensStockTsmLocale.java",
+        "framework/java/android/content/AthensTsmProviderCompat.java",
+    ],
     path: "framework/java",
     visibility: ["//frameworks/base/core/java:__pkg__"],
 }
@@ -314,4 +317,18 @@ filegroup {
     ],
     path: "systemui/src",
     visibility: ["//frameworks/base/packages/SystemUI:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-earbuds-sources",
+    srcs: ["device/earbuds/src/com/xiaomi/bluetooth/earbuds/*.java"],
+    path: "device/earbuds/src",
+    visibility: ["//device/xiaomi/athens/earbuds:__pkg__"],
+}
+
+filegroup {
+    name: "athens-hfcl-device-consent-activity",
+    srcs: ["device/nfc/cta/src/com/miui/securitycenter/cta/TsmConsentActivity.java"],
+    path: "device/nfc/cta/src",
+    visibility: ["//device/xiaomi/athens/nfc/cta:__pkg__"],
 }

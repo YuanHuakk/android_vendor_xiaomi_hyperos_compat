@@ -6,6 +6,7 @@
 package com.android.server.audio;
 
 import android.media.audiofx.AudioEffect;
+import android.os.ServiceSpecificException;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -78,9 +79,10 @@ final class AthensBoseEffect {
     private static boolean setSpatializerParameter(SpatializerHelper spatializer, int param,
             byte[] value) {
         try {
-            return spatializer.setEffectParameterIfAvailable(param, value);
-        } catch (IllegalStateException e) {
-            // The spatializer can be enabled before its output and effect engine are attached.
+            // The spatializer can be enabled before the output has an effect engine.
+            return spatializer.getOutput() != 0
+                    && spatializer.setEffectParameterIfAvailable(param, value);
+        } catch (IllegalStateException | IllegalArgumentException | ServiceSpecificException e) {
             return false;
         }
     }

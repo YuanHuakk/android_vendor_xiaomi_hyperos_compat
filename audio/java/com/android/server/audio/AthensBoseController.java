@@ -56,6 +56,8 @@ final class AthensBoseController {
     private static final int CLEAR_VOICE = 2;
     private static final int CUSTOM = 3;
     private static final long VOLUME_UPDATE_DELAY_MS = 100;
+    private static final long EFFECT_RETRY_DELAY_MS = 250;
+    private static final int MAX_EFFECT_RETRIES = 3;
     private static final String DEFAULT_SPEAKER_TUNING = "default_internal_speaker";
     private static final int[] FLAT_GAINS = new int[AthensBoseEffect.BAND_COUNT];
     private static final AudioAttributes MEDIA =
@@ -71,6 +73,7 @@ final class AthensBoseController {
     private final LinkedHashMap<Integer, Integer> mPlayingDolbyProfiles = new LinkedHashMap<>();
     private final Runnable mReadForeground = this::readForegroundPackage;
     private final Runnable mUpdateVolume = this::refresh;
+    private final Runnable mRetryEffects = this::applyCurrentEffects;
     private AthensBoseTuning mTuning;
     private AthensBoseGameTuning mGameTuning;
     private AudioEffect mDolby;
@@ -81,6 +84,7 @@ final class AthensBoseController {
     private int mAppliedProfile = UNCONFIGURED;
     private int mAppliedVolume = UNCONFIGURED;
     private String mAppliedTuningDevice;
+    private String mRequestedDolbyTuningDevice;
     private String mAppliedSpatializerDevice;
     private int mAppliedSpatializerEngine = UNCONFIGURED;
     private int mAppliedSpatializerRotation = UNCONFIGURED;
@@ -93,6 +97,7 @@ final class AthensBoseController {
     private List<AudioDeviceAttributes> mAppliedGameRoute = List.of();
     private boolean mStarted;
     private boolean mOnSpeaker;
+    private int mEffectRetries;
     private volatile String mState = "not started";
 
     AthensBoseController(ContentResolver resolver, AudioSystemAdapter audioSystem, Handler handler,
@@ -204,12 +209,15 @@ final class AthensBoseController {
     }
 
     void restoreEffects() {
-        if (!mStarted || mAppliedMode == OFF) {
+        if (!mStarted) {
             return;
         }
         // The vendor engine can lose its settings while the media device stays the same.
-        mAppliedMode = UNCONFIGURED;
+        if (mAppliedMode != OFF) {
+            mAppliedMode = UNCONFIGURED;
+        }
         mAppliedSpatializerEngine = UNCONFIGURED;
+        mAppliedSpatializerDevice = null;
         refresh();
     }
 
@@ -224,7 +232,7 @@ final class AthensBoseController {
 
     void onRotationChanged(int rotation) {
         mRotation = rotation;
-        if (mOnSpeaker && mAppliedPreset == SURROUND) {
+        if (mOnSpeaker && isBoseMode(mAppliedMode) && readSetting(PRESET, DEFAULT) == SURROUND) {
             refresh();
         }
     }
@@ -278,6 +286,19 @@ final class AthensBoseController {
     }
 
     void refresh() {
+        mHandler.removeCallbacks(mRetryEffects);
+        mEffectRetries = 0;
+        applyCurrentEffects();
+    }
+
+    private void scheduleEffectsRetry() {
+        if (mEffectRetries < MAX_EFFECT_RETRIES) {
+            mEffectRetries++;
+            mHandler.postDelayed(mRetryEffects, EFFECT_RETRY_DELAY_MS * mEffectRetries);
+        }
+    }
+
+    private void applyCurrentEffects() {
         if (!mStarted) {
             return;
         }
@@ -293,6 +314,9 @@ final class AthensBoseController {
             mSpatializer.setSpeakerSpatializationOverride(null);
             mOnSpeaker = false;
             mState = "paused for media route";
+            if (route.isEmpty()) {
+                scheduleEffectsRetry();
+            }
             return;
         }
 
@@ -320,6 +344,7 @@ final class AthensBoseController {
         try {
             if (mode != mAppliedMode && !applyMode(mode)) {
                 mState = "waiting for effect control";
+                scheduleEffectsRetry();
                 return;
             }
             mAppliedRoute = List.copyOf(route);
@@ -328,15 +353,13 @@ final class AthensBoseController {
             mSpatializer.setSpeakerSpatializationOverride(null);
             mState = "effect unavailable: " + e.getMessage();
             Slog.w(TAG, mState, e);
+            scheduleEffectsRetry();
             return;
         }
         final int preset = speaker && isBoseMode(mode) ? readSetting(PRESET, DEFAULT) : DEFAULT;
         try {
-            if (mode == LEGACY_DOLBY_MODE) {
-                configureLegacyDolby();
-            } else {
-                configurePreset(mode, preset);
-            }
+            final boolean tuningReady = mode == LEGACY_DOLBY_MODE
+                    ? configureLegacyDolby() : configurePreset(mode, preset);
             mState = switch (mode) {
                 case BALANCED -> "Balanced";
                 case CLASSIC -> "Classic";
@@ -351,12 +374,17 @@ final class AthensBoseController {
                                 ? ", spatializer unavailable" : "")
                         : " external output";
             }
+            if (!tuningReady) {
+                mState += ", tuning pending";
+                scheduleEffectsRetry();
+            }
         } catch (RuntimeException e) {
             final String state = "tuning unavailable: " + e.getMessage();
             if (!mState.equals(state)) {
                 Slog.w(TAG, state, e);
             }
             mState = state;
+            scheduleEffectsRetry();
         }
     }
 
@@ -441,14 +469,9 @@ final class AthensBoseController {
         }
     }
 
-    private void configureLegacyDolby() {
-        if (mAppliedPreset != DEFAULT) {
-            mSpatializer.setSpeakerSpatializationOverride(null);
-            AudioSystem.setParameters("super_effect_type=0");
-            AudioSystem.setParameters("speaker_effect_type=music");
-            mAppliedPreset = DEFAULT;
-        }
-        syncSpatializerEngine(CLASSIC);
+    private boolean configureLegacyDolby() {
+        final boolean presetReady = applyPreset(LEGACY_DOLBY_MODE, DEFAULT);
+        final boolean spatializerReady = syncSpatializerEngine(CLASSIC);
         if (mOnSpeaker && !DEFAULT_SPEAKER_TUNING.equals(mAppliedTuningDevice)) {
             // Undo the Bose volume-band selection before leaving device tuning to DAX.
             AthensBoseEffect.setDolbyTuningDevice(mDolby, DEFAULT_SPEAKER_TUNING);
@@ -459,24 +482,39 @@ final class AthensBoseController {
             mAppliedProfile = DEFAULT;
         }
         configureEqualizer(mDolby, /* misound= */ false, DEFAULT);
+        return presetReady && spatializerReady;
     }
 
-    private void configurePreset(int mode, int setting) {
-        final int preset = setting >= DEFAULT && setting <= CUSTOM ? setting : DEFAULT;
-        if (preset != mAppliedPreset) {
-            mSpatializer.setSpeakerSpatializationOverride(
-                    mode == OFF || !mOnSpeaker || preset == DEFAULT ? null : preset == SURROUND);
-            final int stockPreset = preset == DEFAULT ? 0 : preset + 1;
-            AudioSystem.setParameters("super_effect_type=" + stockPreset);
-            final String scene = mode == CLASSIC && preset == SURROUND ? "movie"
-                    : mode == CLASSIC && preset == CLEAR_VOICE ? "game" : "music";
-            AudioSystem.setParameters("speaker_effect_type=" + scene);
-            mAppliedPreset = preset;
-            mAppliedSpatializerDevice = null;
+    private boolean applyPreset(int mode, int preset) {
+        if (preset == mAppliedPreset) {
+            return true;
         }
-        syncSpatializerEngine(mode == BALANCED ? BALANCED : CLASSIC);
+        mSpatializer.setSpeakerSpatializationOverride(
+                mode == OFF || !mOnSpeaker || preset == DEFAULT ? null : preset == SURROUND);
+        final int stockPreset = preset == DEFAULT ? 0 : preset + 1;
+        final String scene = mode == CLASSIC && preset == SURROUND ? "movie"
+                : mode == CLASSIC && preset == CLEAR_VOICE ? "game" : "music";
+        final int presetStatus = AudioSystem.setParameters("super_effect_type=" + stockPreset);
+        final int sceneStatus = AudioSystem.setParameters("speaker_effect_type=" + scene);
+        if (presetStatus != AudioSystem.SUCCESS || sceneStatus != AudioSystem.SUCCESS) {
+            if (mEffectRetries == 0) {
+                Slog.w(TAG, "Speaker preset " + preset + " write failed, super_effect_type="
+                        + presetStatus + ", speaker_effect_type=" + sceneStatus);
+            }
+            mAppliedPreset = UNCONFIGURED;
+            return false;
+        }
+        mAppliedPreset = preset;
+        mAppliedSpatializerDevice = null;
+        return true;
+    }
+
+    private boolean configurePreset(int mode, int setting) {
+        final int preset = setting >= DEFAULT && setting <= CUSTOM ? setting : DEFAULT;
+        final boolean presetReady = applyPreset(mode, preset);
+        boolean spatializerReady = syncSpatializerEngine(mode == BALANCED ? BALANCED : CLASSIC);
         if (mode == OFF) {
-            return;
+            return presetReady && spatializerReady;
         }
 
         final boolean misound = mode == BALANCED;
@@ -487,22 +525,26 @@ final class AthensBoseController {
         String tuningDevice = mOnSpeaker
                 ? (preset == CLEAR_VOICE ? "speaker_loudness" : mTuning.getDolbyTuningDevice(volume))
                 : null;
-        if (preset == SURROUND && mSpatializer.isEnabled()) {
+        if (preset == SURROUND && mSpatializer.isEnabled() && mSpatializer.isAvailable()) {
             final int rotation = mRotation == 0 ? 90 : mRotation;
             final String spatializerDevice = tuningDevice == null ? DEFAULT_SPEAKER_TUNING
                     : tuningDevice + (rotation == 270 ? "_270" : "_90");
-            if ((spatializerDevice.equals(mAppliedSpatializerDevice)
-                    && rotation == mAppliedSpatializerRotation)
+            final boolean tuningMatches = spatializerDevice.equals(mAppliedSpatializerDevice)
+                    && rotation == mAppliedSpatializerRotation;
+            if (spatializerReady && (tuningMatches
                     || AthensBoseEffect.setSpatializerTuning(mSpatializer, spatializerDevice,
-                            rotation)) {
+                            rotation))) {
                 mAppliedSpatializerDevice = spatializerDevice;
                 mAppliedSpatializerRotation = rotation;
                 tuningDevice = spatializerDevice;
+            } else {
+                spatializerReady = false;
             }
         } else {
             mAppliedSpatializerDevice = null;
         }
-        if (!misound && tuningDevice != null && !tuningDevice.equals(mAppliedTuningDevice)) {
+        if (!misound && tuningDevice != null && !tuningDevice.equals(mRequestedDolbyTuningDevice)) {
+            String appliedTuning = tuningDevice;
             try {
                 AthensBoseEffect.setDolbyTuningDevice(effect, tuningDevice);
             } catch (IllegalStateException e) {
@@ -513,8 +555,10 @@ final class AthensBoseController {
                 }
                 // DAX can use the nonspatial tuning table while the Spatializer owns 3D.
                 AthensBoseEffect.setDolbyTuningDevice(effect, nonSpatialTuning);
+                appliedTuning = nonSpatialTuning;
             }
-            mAppliedTuningDevice = tuningDevice;
+            mRequestedDolbyTuningDevice = tuningDevice;
+            mAppliedTuningDevice = appliedTuning;
         }
         if (profile != mAppliedProfile) {
             AthensBoseEffect.setProfile(effect, misound, profile);
@@ -525,15 +569,20 @@ final class AthensBoseController {
             mAppliedVolume = volume;
         }
         configureEqualizer(effect, misound, preset);
+        return presetReady && spatializerReady;
     }
 
-    private void syncSpatializerEngine(int engine) {
-        if (!mSpatializer.isEnabled()) {
+    private boolean syncSpatializerEngine(int engine) {
+        if (!mSpatializer.isEnabled() || !mSpatializer.isAvailable()) {
             mAppliedSpatializerEngine = UNCONFIGURED;
-        } else if (engine != mAppliedSpatializerEngine
-                && AthensBoseEffect.setSpatializerEngine(mSpatializer, engine)) {
-            mAppliedSpatializerEngine = engine;
+            return true;
         }
+        if (engine != mAppliedSpatializerEngine
+                && !AthensBoseEffect.setSpatializerEngine(mSpatializer, engine)) {
+            return false;
+        }
+        mAppliedSpatializerEngine = engine;
+        return true;
     }
 
     private void configureEqualizer(AudioEffect effect, boolean misound, int preset) {
@@ -639,6 +688,7 @@ final class AthensBoseController {
         mAppliedProfile = UNCONFIGURED;
         mAppliedVolume = UNCONFIGURED;
         mAppliedTuningDevice = null;
+        mRequestedDolbyTuningDevice = null;
         mAppliedSpatializerDevice = null;
         mAppliedEqualizer = null;
     }
