@@ -6,7 +6,6 @@ HFCL 为运行 Android 17 的 Athens 设备提供小米厂商功能的共享实�
 | --- | --- |
 | 窗口亮度、辅助光感、色彩、护眼和纸质纹理 | `AutomaticBrightnessController`、`DisplayPowerController` 和 `ColorDisplayService` |
 | Bose 与 Dolby 音效、按游戏调音、解锁和输出重建后的调音恢复 | `AudioService`、`SpatializerHelper` |
-| 小窗几何、启动校验、停靠状态和边缘手势 | WindowManager 和 WMShell 的 ProtoLog 源码组 |
 | MiPush 通知桥、渠道复制和通知小图标资源与判定 | `services.core` 和 `SystemUI-core` |
 | 游戏 HDR 档案、延时和重试、FrameMaster 通信、原厂游戏名单、CPU 读数 | `services.core` |
 | QTI WLAN 读数、会话和关闭态 | `services.core` 的 WLAN 读数开关 |

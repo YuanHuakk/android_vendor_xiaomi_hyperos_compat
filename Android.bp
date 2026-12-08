@@ -75,29 +75,6 @@ filegroup {
 }
 
 filegroup {
-    name: "athens-hfcl-wm-sources",
-    srcs: [
-        "services/java/com/android/server/wm/AthensFreeformUnpinGeometry.java",
-        "services/java/com/android/server/wm/AthensMiniWindowState.java",
-        "services/java/com/android/server/wm/AthensNormalFreeformGeometry.java",
-        "services/java/com/android/server/wm/AthensNormalFreeformLaunch.java",
-    ],
-    path: "services/java",
-    visibility: ["//frameworks/base/services/core:__pkg__"],
-}
-
-filegroup {
-    name: "athens-hfcl-wmshell-sources",
-    srcs: [
-        "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinGesture.java",
-        "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinHandleController.java",
-        "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinInput.java",
-    ],
-    path: "wmshell/java",
-    visibility: ["//frameworks/base/libs/WindowManager/Shell:__pkg__"],
-}
-
-filegroup {
     name: "athens-hfcl-wlan-sources",
     srcs: [
         "services/java/com/android/server/app/AthensGameWlanReadback.java",
