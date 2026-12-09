@@ -24,6 +24,8 @@ filegroup {
         "display/java/com/android/server/display/brightness/clamper/AppWindowBrightnessPolicy.java",
         "display/java/com/android/server/display/color/AthensColorController.java",
         "display/java/com/android/server/display/color/AthensDisplayFeature.java",
+        "display/java/com/android/server/display/color/AthensEyeCareRhythm.java",
+        "display/java/com/android/server/display/color/AthensEyeCareSuggestions.java",
         "display/java/com/android/server/display/color/AthensPaperTextureOverlay.java",
     ],
     path: "display/java",

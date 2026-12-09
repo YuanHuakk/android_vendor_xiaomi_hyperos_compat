@@ -80,7 +80,7 @@ final class AthensAssistLightSensor {
     }
 
     @Nullable
-    AmbientLightRingBuffer getDarkeningSamples(long time, int warmUpMillis) {
+    AmbientLightRingBuffer getSamples(long time, int warmUpMillis) {
         if (!mAssistLightSensorRegistered || mAssistLightRingBuffer.size() == 0
                 || time < mAssistLightSensorEnableTime + warmUpMillis) {
             return null;
@@ -196,8 +196,11 @@ final class AthensAssistLightSensor {
                         return;
                     }
                     if (enabled) {
-                        mActiveTorchCameraIds.add(cameraId);
-                        unregisterAssistLightSensor();
+                        if (mActiveTorchCameraIds.add(cameraId)
+                                && mActiveTorchCameraIds.size() == 1) {
+                            unregisterAssistLightSensor();
+                            mOnSamplesChanged.run();
+                        }
                     } else if (mActiveTorchCameraIds.remove(cameraId)
                             && mActiveTorchCameraIds.isEmpty()) {
                         deferAssistLightSensorAfterTorch();

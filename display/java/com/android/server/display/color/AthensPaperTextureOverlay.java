@@ -17,14 +17,10 @@
 package com.android.server.display.color;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.GraphicBuffer;
-import android.graphics.Paint;
 import android.graphics.PixelFormat;
-import android.graphics.Shader;
 import android.hardware.DataSpace;
 import android.hardware.HardwareBuffer;
 import android.hardware.display.DisplayManager;
@@ -42,7 +38,7 @@ final class AthensPaperTextureOverlay {
     private static final String TAG = "AthensPaperTexture";
     private static final int MAX_LEVEL = 35;
     private static final int OVERLAY_LAYER = 1_000_000;
-    private static final int GRAIN_TILE_SIZE = 256;
+    private static final int GRAIN_ROWS = 32;
     private static final int BUFFER_USAGE = GraphicBuffer.USAGE_SW_READ_OFTEN
             | GraphicBuffer.USAGE_SW_WRITE_OFTEN | GraphicBuffer.USAGE_HW_TEXTURE
             | GraphicBuffer.USAGE_HW_COMPOSER;
@@ -173,7 +169,7 @@ final class AthensPaperTextureOverlay {
                 return null;
             }
             try {
-                drawGrain(canvas, level);
+                drawGrain(canvas, width, height, level);
             } finally {
                 buffer.unlockCanvasAndPost(canvas);
             }
@@ -183,22 +179,18 @@ final class AthensPaperTextureOverlay {
         }
     }
 
-    private static void drawGrain(Canvas canvas, int level) {
-        // Tile a stable sample so strength changes never require a display-sized bitmap in Java.
-        final int[] pixels = new int[GRAIN_TILE_SIZE * GRAIN_TILE_SIZE];
-        final SplittableRandom random = new SplittableRandom(406);
-        for (int i = 0; i < pixels.length; i++) {
-            final int sample = random.nextInt(level);
-            pixels[i] = Color.rgb(sample, sample, Math.round(1.1f * sample));
-        }
-        final Bitmap tile = Bitmap.createBitmap(pixels, GRAIN_TILE_SIZE, GRAIN_TILE_SIZE,
-                Bitmap.Config.ARGB_8888);
-        try {
-            final Paint paint = new Paint();
-            paint.setShader(new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT));
-            canvas.drawPaint(paint);
-        } finally {
-            tile.recycle();
+    private static void drawGrain(Canvas canvas, int width, int height, int level) {
+        final int[] pixels = new int[width * Math.min(height, GRAIN_ROWS)];
+        final SplittableRandom random = new SplittableRandom();
+        // Generate independent samples across the panel while keeping the Java buffer small.
+        for (int top = 0; top < height; top += GRAIN_ROWS) {
+            final int rows = Math.min(GRAIN_ROWS, height - top);
+            final int count = width * rows;
+            for (int i = 0; i < count; i++) {
+                final int sample = random.nextInt(level);
+                pixels[i] = Color.rgb(sample, sample, Math.round(1.1f * sample));
+            }
+            canvas.drawBitmap(pixels, 0, width, 0, top, width, rows, false, null);
         }
     }
 }

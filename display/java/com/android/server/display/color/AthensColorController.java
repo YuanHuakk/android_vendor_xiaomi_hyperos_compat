@@ -16,7 +16,12 @@
 
 package com.android.server.display.color;
 
+import static android.app.WindowConfiguration.ACTIVITY_TYPE_HOME;
+import static android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN;
+
+import android.app.ActivityManager;
 import android.app.ActivityTaskManager;
+import android.app.KeyguardManager;
 import android.app.TaskStackListener;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
@@ -30,6 +35,7 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.os.UserHandle;
 import android.provider.Settings.Secure;
@@ -42,6 +48,8 @@ import android.view.DisplayAddress;
 import android.view.SurfaceControlHdrLayerInfoListener;
 
 import com.android.server.display.DisplayControl;
+import com.android.server.LocalServices;
+import com.android.server.wm.WindowManagerInternal;
 
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
@@ -50,8 +58,10 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Objects;
+import java.util.StringJoiner;
 
 /** Coordinates the original Athens panel effects on the color display service handler. */
 final class AthensColorController implements AthensDisplayFeature.Listener {
@@ -64,6 +74,7 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
     private static final int EFFECT_EYE_CARE = 3;
     private static final int EFFECT_COLOR_TEMPERATURE = 23;
     private static final int EFFECT_PAPER_COLOR = 31;
+    private static final int EFFECT_TRUE_TONE = 32;
     private static final int EFFECT_RHYTHMIC = 54;
     private static final int DEFAULT_COOKIE = 255;
     private static final int COLOR_TEMPERATURE_D65 = 1;
@@ -79,6 +90,7 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
     private static final int ORIGINAL_SETTING = 11257;
     private static final int HDR_NATIVE_OFFSET = 1000;
     private static final long RETRY_DELAY_MS = 1000;
+    private static final long EYE_RAMP_INTERVAL_MS = 32;
 
     private static final int CATEGORY_DEFAULT = 0;
     private static final int CATEGORY_IMAGE = 1;
@@ -93,6 +105,10 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
     private static final String SETTING_PAPER_TEXTURE = "athens_eye_care_paper_texture";
     private static final String SETTING_PAPER_COLOR = "athens_eye_care_paper_color";
     private static final String SETTING_APP_OVERRIDES = "athens_eye_care_app_overrides";
+    private static final String SETTING_RHYTHMIC = "athens_eye_care_rhythmic";
+    private static final String SETTING_SELECTED_APPS_ONLY = "athens_eye_care_selected_only";
+    private static final String SETTING_HOME = "athens_eye_care_home";
+    private static final String SETTING_TRUE_TONE = "athens_display_true_tone";
 
     private final Context mContext;
     private final Handler mHandler;
@@ -101,7 +117,9 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
     private final AthensDisplayFeature mDisplayFeature;
     private final boolean mEyeCareSupported;
     private final AthensPaperTextureOverlay mPaperTextureOverlay;
-    private final ContentObserver mEyeCareSettingsObserver;
+    private final AthensEyeCareRhythm mEyeCareRhythm;
+    private final AthensEyeCareSuggestions mEyeCareSuggestions;
+    private final ContentObserver mDisplaySettingsObserver;
     private final ArrayMap<String, Integer> mAppCategories = new ArrayMap<>();
     private final ArrayMap<String, Boolean> mAppOverrides = new ArrayMap<>();
     private final Runnable mReconcile = this::reconcile;
@@ -129,10 +147,22 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
     private volatile long mColorIntentEpoch;
     private boolean mDisplayFeatureReady;
     private boolean mGameEffect;
+    private boolean mVideoEffect;
+    private boolean mTrueToneEnabled;
+    private boolean mRhythmicEnabled;
+    private boolean mSelectedAppsOnly;
+    private boolean mApplyToHome;
+    private boolean mSuggestionsEnabled;
+    private boolean mFingerprintIllumination;
+    private boolean mFullscreen;
+    private boolean mHome;
+    private boolean mKeyguard;
+    private boolean mNightDisplayReady;
     private int mUser = UserHandle.USER_NULL;
     private int mMode = UNKNOWN;
     private int mAppliedSetting = UNKNOWN;
     private int mAppliedSdrMode = UNKNOWN;
+    private int mAppliedTrueTone = UNKNOWN;
     private int mEyeStrength;
     private int mPaperTexture;
     private int mPaperColor;
@@ -140,6 +170,9 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
     private int mAppliedPaperTexture = UNKNOWN;
     private int mAppliedPaperColor = UNKNOWN;
     private int mAppliedRhythmicCookie = UNKNOWN;
+    private int mEyeRampStart;
+    private int mEyeRampTarget = UNKNOWN;
+    private long mEyeRampTime;
     private int mCategory = CATEGORY_DEFAULT;
     private String mForegroundPackage;
 
@@ -148,6 +181,11 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
     }
 
     AthensColorController(Context context, Handler handler, DisplayTransformManager transformManager) {
+        this(context, handler, transformManager, null);
+    }
+
+    AthensColorController(Context context, Handler handler, DisplayTransformManager transformManager,
+            AthensEyeCareSuggestions.Labels suggestionLabels) {
         mContext = context;
         mHandler = handler;
         mTransformManager = transformManager;
@@ -156,11 +194,16 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
         mEyeCareSupported = SystemProperties.getBoolean("ro.vendor.display.qingshan_eyecare.enable",
                 false);
         mPaperTextureOverlay = mEyeCareSupported ? new AthensPaperTextureOverlay(context) : null;
-        mEyeCareSettingsObserver = new ContentObserver(handler) {
+        mEyeCareRhythm = mEyeCareSupported ? new AthensEyeCareRhythm(
+                context.getContentResolver()) : null;
+        mEyeCareSuggestions = mEyeCareSupported && suggestionLabels != null
+                ? new AthensEyeCareSuggestions(context, handler, this::enableSuggestedApp,
+                        suggestionLabels) : null;
+        mDisplaySettingsObserver = new ContentObserver(handler) {
             @Override
             public void onChange(boolean selfChange) {
                 if (mUser != UserHandle.USER_NULL) {
-                    loadEyeCareSettings();
+                    loadDisplaySettings();
                     reconcile();
                 }
             }
@@ -196,22 +239,25 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
             }
             mDisplayFeature.start();
         }
-        if (mUser != user && mEyeCareSupported) {
+        if (mUser != user) {
             final ContentResolver resolver = mContext.getContentResolver();
             if (mUser != UserHandle.USER_NULL) {
-                resolver.unregisterContentObserver(mEyeCareSettingsObserver);
+                resolver.unregisterContentObserver(mDisplaySettingsObserver);
             }
-            resolver.registerContentObserver(Secure.getUriFor(SETTING_PAPER_TEXTURE),
-                    false, mEyeCareSettingsObserver, user);
-            resolver.registerContentObserver(Secure.getUriFor(SETTING_PAPER_COLOR),
-                    false, mEyeCareSettingsObserver, user);
-            resolver.registerContentObserver(Secure.getUriFor(SETTING_APP_OVERRIDES),
-                    false, mEyeCareSettingsObserver, user);
+            resolver.registerContentObserver(Secure.getUriFor(SETTING_TRUE_TONE),
+                    false, mDisplaySettingsObserver, user);
+            if (mEyeCareSupported) {
+                for (String key : new String[] {SETTING_PAPER_TEXTURE, SETTING_PAPER_COLOR,
+                        SETTING_APP_OVERRIDES, SETTING_RHYTHMIC, SETTING_SELECTED_APPS_ONLY,
+                        SETTING_HOME, AthensEyeCareSuggestions.SETTING_ENABLED}) {
+                    resolver.registerContentObserver(Secure.getUriFor(key),
+                            false, mDisplaySettingsObserver, user);
+                }
+            }
         }
         mUser = user;
-        if (mEyeCareSupported) {
-            loadEyeCareSettings();
-        }
+        if (mEyeCareSupported) mEyeCareRhythm.startUser(user);
+        loadDisplaySettings();
         invalidateHdrIntent();
         mAppliedSetting = UNKNOWN;
         invalidatePanelEffects();
@@ -220,17 +266,28 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
     }
 
     void stopUser() {
-        if (mEyeCareSupported && mUser != UserHandle.USER_NULL) {
-            mContext.getContentResolver().unregisterContentObserver(mEyeCareSettingsObserver);
+        if (mUser != UserHandle.USER_NULL) {
+            mContext.getContentResolver().unregisterContentObserver(mDisplaySettingsObserver);
         }
         mUser = UserHandle.USER_NULL;
         mMode = UNKNOWN;
         invalidateHdrIntent();
         mAppliedSetting = UNKNOWN;
         mEyeStrength = 0;
+        mNightDisplayReady = false;
+        mRhythmicEnabled = false;
         mForegroundPackage = null;
+        mFullscreen = false;
+        mHome = false;
+        mKeyguard = false;
         mAppOverrides.clear();
         mCategory = CATEGORY_DEFAULT;
+        if (mEyeCareSupported) {
+            mEyeCareRhythm.stopUser();
+        }
+        if (mEyeCareSuggestions != null) {
+            mEyeCareSuggestions.clear();
+        }
         reconcile();
     }
 
@@ -250,7 +307,9 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
         return outputSetting(mode) != UNKNOWN;
     }
 
-    void setNightDisplay(boolean enabled, int temperature, int minTemperature, int maxTemperature) {
+    void setNightDisplay(boolean enabled, int temperature, int minTemperature, int maxTemperature,
+            boolean immediate) {
+        mNightDisplayReady = true;
         if (enabled && minTemperature < maxTemperature) {
             final float warmth = MathUtils.constrainedMap(0f, 1f, minTemperature, maxTemperature,
                     temperature);
@@ -258,16 +317,34 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
         } else {
             mEyeStrength = enabled ? V3_MIN_STRENGTH : 0;
         }
-        reconcile();
+        reconcile(immediate);
     }
 
     void setGameEffectActive(boolean active) {
         if (mGameEffect != active) {
             mGameEffect = active;
-            invalidateHdrIntent();
-            mAppliedSdrMode = UNKNOWN;
+            onEnhancementChanged();
+        }
+    }
+
+    void setVideoEffectActive(boolean active) {
+        if (mVideoEffect != active) {
+            mVideoEffect = active;
+            onEnhancementChanged();
+        }
+    }
+
+    void setFingerprintIlluminationActive(boolean active) {
+        if (mFingerprintIllumination != active) {
+            mFingerprintIllumination = active;
             reconcile();
         }
+    }
+
+    private void onEnhancementChanged() {
+        invalidateHdrIntent();
+        mAppliedSdrMode = UNKNOWN;
+        reconcile();
     }
 
     private void updateDisplay() {
@@ -300,7 +377,7 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
         if (mPanelOn && mHdr != hdr) {
             mHdr = hdr;
             invalidateHdrIntent();
-            mAllowHdrIntent = hdr && mDisplayFeatureReady && !mGameEffect
+            mAllowHdrIntent = hdr && mDisplayFeatureReady && !mGameEffect && !mVideoEffect
                     && mAppliedSdrMode != UNKNOWN && mAppliedSdrMode == mMode;
             invalidatePanelEffects();
             reconcile();
@@ -349,17 +426,36 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
 
     private void invalidatePanelEffects() {
         mAppliedSdrMode = UNKNOWN;
+        mAppliedTrueTone = UNKNOWN;
         mAppliedEyeStrength = UNKNOWN;
         mAppliedPaperColor = UNKNOWN;
         mAppliedRhythmicCookie = UNKNOWN;
     }
 
     private void reconcile() {
+        reconcile(false);
+    }
+
+    private void reconcile(boolean immediate) {
         mHandler.removeCallbacks(mReconcile);
         final boolean active = mUser != UserHandle.USER_NULL;
         final int setting = active ? outputSetting(mMode) : UNKNOWN;
-        final boolean useSdr = setting != UNKNOWN && mPanelOn && !mHdr && !mGameEffect;
-        final int strength = useSdr && isEyeCareAllowedForForeground() ? mEyeStrength : 0;
+        final boolean useSdr = setting != UNKNOWN && mPanelOn && !mHdr && !mGameEffect
+                && !mVideoEffect && !mFingerprintIllumination;
+        final boolean scopeAllowed = isEyeCareAllowedForForeground();
+        final int targetStrength = useSdr && scopeAllowed ? mEyeStrength : 0;
+        final int strength = getEyeRampStrength(targetStrength, immediate || !useSdr);
+        if (mEyeCareSuggestions != null) {
+            final boolean suggest = mNightDisplayReady && mSuggestionsEnabled && useSdr
+                    && mDisplayFeatureReady
+                    && !mHome && !mKeyguard && mFullscreen && mCategory == CATEGORY_READ
+                    && (mEyeStrength == 0 || !scopeAllowed);
+            try {
+                mEyeCareSuggestions.update(mUser, suggest ? mForegroundPackage : null);
+            } catch (RuntimeException e) {
+                Slog.w(TAG, "Cannot update QingShan reading suggestions", e);
+            }
+        }
         // Remove the independent composition layer as soon as a blocking state arrives, even
         // when SurfaceFlinger or DisplayFeature cannot yet accept the other transitions.
         final boolean textureCleared =
@@ -389,14 +485,43 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
                 return;
             }
             mAppliedSdrMode = mMode;
+            mAppliedTrueTone = UNKNOWN;
             mAppliedEyeStrength = UNKNOWN;
             mAppliedPaperColor = UNKNOWN;
             mAppliedRhythmicCookie = UNKNOWN;
         }
-        if (mEyeCareSupported && (!applyEyeCare(strength) || !textureCleared
-                || (strength != 0 && !applyPaperTexture(mPaperTexture)))) {
+        final boolean eyeCareApplied = !mEyeCareSupported || (applyEyeCare(strength)
+                && textureCleared && (strength == 0 || applyPaperTexture(mPaperTexture)));
+        if (!applyTrueTone(useSdr && mTrueToneEnabled) || !eyeCareApplied) {
             retry();
+        } else if (strength != targetStrength) {
+            mHandler.postDelayed(mReconcile, EYE_RAMP_INTERVAL_MS);
         }
+    }
+
+    private int getEyeRampStrength(int target, boolean immediate) {
+        if (immediate || mAppliedEyeStrength == UNKNOWN || mAppliedEyeStrength == target) {
+            mEyeRampTarget = UNKNOWN;
+            return target;
+        }
+        final long now = SystemClock.uptimeMillis();
+        if (mEyeRampTarget != target) {
+            mEyeRampStart = mAppliedEyeStrength;
+            mEyeRampTarget = target;
+            mEyeRampTime = now;
+        }
+        final int range = target - mEyeRampStart;
+        final int rate = Math.max(V3_MIN_STRENGTH, Math.max(mEyeRampStart, target)) * 2 / 3;
+        final int steps = (int) Math.min(Math.abs(range), (now - mEyeRampTime) * rate / 1000);
+        return mEyeRampStart + Integer.signum(range) * steps;
+    }
+
+    private boolean applyTrueTone(boolean enabled) {
+        final int mode = enabled ? 1 : 0;
+        if (mode == mAppliedTrueTone) return true;
+        if (!setFeature(EFFECT_TRUE_TONE, mode, DEFAULT_COOKIE)) return false;
+        mAppliedTrueTone = mode;
+        return true;
     }
 
     private boolean applyPreset() {
@@ -429,9 +554,10 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
             mAppliedPaperColor = paperColor;
         }
 
-        final int cookie = strength == 0 ? RHYTHMIC_OFF : rhythmicCookie();
+        final int cookie = strength != 0 && mRhythmicEnabled ? rhythmicCookie() : RHYTHMIC_OFF;
         if (cookie != mAppliedRhythmicCookie) {
-            if (!setFeature(EFFECT_RHYTHMIC, strength == 0 ? 0 : 1, strength == 0 ? 0 : cookie)) {
+            final boolean rhythmic = cookie != RHYTHMIC_OFF;
+            if (!setFeature(EFFECT_RHYTHMIC, rhythmic ? 1 : 0, rhythmic ? cookie : 0)) {
                 return false;
             }
             mAppliedRhythmicCookie = cookie;
@@ -462,12 +588,22 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
 
     private void registerEyeCareListeners() {
         loadAppCategories();
+        if (mEyeCareSuggestions != null) {
+            mEyeCareSuggestions.register();
+        }
+        final KeyguardManager keyguard = mContext.getSystemService(KeyguardManager.class);
+        keyguard.addKeyguardLockedStateListener(mHandler::post, locked -> updateForeground());
         try {
             ActivityTaskManager.getService().registerTaskStackListener(new TaskStackListener() {
                 @Override
                 public void onTaskStackChanged() {
                     mHandler.removeCallbacks(mUpdateForeground);
                     mHandler.post(mUpdateForeground);
+                }
+
+                @Override
+                public void onTaskFocusChanged(int taskId, boolean focused) {
+                    if (focused) onTaskStackChanged();
                 }
             });
         } catch (RemoteException e) {
@@ -477,9 +613,22 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
         final IntentFilter filter = new IntentFilter(Intent.ACTION_TIME_TICK);
         filter.addAction(Intent.ACTION_TIME_CHANGED);
         filter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
         mContext.registerReceiver(new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
+                if (mUser == UserHandle.USER_NULL || mUser != ActivityManager.getCurrentUser()) {
+                    return;
+                }
+                final String action = intent.getAction();
+                final boolean screenOn = Intent.ACTION_SCREEN_ON.equals(action);
+                if ((screenOn || Intent.ACTION_SCREEN_OFF.equals(action)) && mRhythmicEnabled
+                        && (mEyeStrength != 0 || Secure.getIntForUser(mContext.getContentResolver(),
+                                Secure.NIGHT_DISPLAY_AUTO_MODE, 0, mUser) != 0)) {
+                    mEyeCareRhythm.recordScreenTransition(screenOn, LocalDateTime.now());
+                }
+                if (screenOn) updateForeground();
                 if (mEyeStrength != 0) {
                     reconcile();
                 }
@@ -491,35 +640,92 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
         if (!mEyeCareSupported || mUser == UserHandle.USER_NULL) {
             return;
         }
+        final WindowManagerInternal windows = LocalServices.getService(WindowManagerInternal.class);
+        final boolean keyguard = windows != null && windows.isKeyguardShowingAndNotOccluded();
+        final boolean showingKeyguardChanged = mKeyguard != keyguard;
+        mKeyguard = keyguard;
         String foregroundPackage = null;
+        boolean fullscreen = false;
+        boolean home = false;
         try {
             final ActivityTaskManager.RootTaskInfo task =
                     ActivityTaskManager.getService().getFocusedRootTaskInfo();
             if (task != null && task.userId == mUser && task.displayId == Display.DEFAULT_DISPLAY
                     && task.isVisible && task.topActivity != null) {
                 foregroundPackage = task.topActivity.getPackageName();
+                fullscreen = task.getWindowingMode() == WINDOWING_MODE_FULLSCREEN
+                        && ActivityTaskManager.getService()
+                                .getAllRootTaskInfosOnDisplay(Display.DEFAULT_DISPLAY).stream()
+                                .noneMatch(root -> root.isVisible && root.topActivity != null
+                                        && root.getWindowingMode() != WINDOWING_MODE_FULLSCREEN);
+                home = task.getActivityType() == ACTIVITY_TYPE_HOME;
+            } else if (task != null && task.isVisible && task.displayId == Display.DEFAULT_DISPLAY) {
+                // A task belonging to a separate user must not inherit the last app's scope.
+                foregroundPackage = "";
             }
         } catch (RemoteException e) {
             Slog.w(TAG, "Cannot read the foreground app for QingShan", e);
         }
         // A popup/task transition may briefly have no focused app. Keep the last
         // app's eye-care scope/category until a new visible app actually takes focus.
-        if (foregroundPackage == null) {
+        if (foregroundPackage == null || foregroundPackage.equals("com.android.permissioncontroller")
+                || foregroundPackage.equals("com.google.android.permissioncontroller")) {
+            if (showingKeyguardChanged) reconcile();
             return;
         }
-        if (!Objects.equals(mForegroundPackage, foregroundPackage)) {
+        if (showingKeyguardChanged || fullscreen != mFullscreen || home != mHome
+                || !Objects.equals(mForegroundPackage, foregroundPackage)) {
             mForegroundPackage = foregroundPackage;
+            mFullscreen = fullscreen;
+            mHome = home;
             mCategory = mAppCategories.getOrDefault(foregroundPackage, CATEGORY_DEFAULT);
             reconcile();
         }
     }
 
     private boolean isEyeCareAllowedForForeground() {
-        return mForegroundPackage == null || mAppOverrides.getOrDefault(mForegroundPackage, true);
+        if (mKeyguard) return mApplyToHome;
+        if (!mFullscreen) {
+            return (!mHome || mApplyToHome) && !mSelectedAppsOnly
+                    && !mAppOverrides.containsValue(false);
+        }
+        if (mHome) return mApplyToHome;
+        return mAppOverrides.getOrDefault(mForegroundPackage, !mSelectedAppsOnly);
     }
 
-    private void loadEyeCareSettings() {
+    private void enableSuggestedApp(int user, String packageName) {
+        if (mUser != user || mKeyguard || !mFullscreen || mCategory != CATEGORY_READ
+                || !Objects.equals(packageName, mForegroundPackage)) return;
         final ContentResolver resolver = mContext.getContentResolver();
+        loadDisplaySettings();
+        if (!mSuggestionsEnabled) return;
+        if (!isEyeCareAllowedForForeground()) {
+            final StringJoiner encoded = new StringJoiner(":");
+            for (int i = 0; i < mAppOverrides.size(); i++) {
+                if (packageName.equals(mAppOverrides.keyAt(i))) continue;
+                encoded.add((mAppOverrides.valueAt(i) ? "+" : "-") + mAppOverrides.keyAt(i));
+            }
+            encoded.add("+" + packageName);
+            if (!Secure.putStringForUser(resolver, SETTING_APP_OVERRIDES, encoded.toString(), user)) {
+                return;
+            }
+            mAppOverrides.put(packageName, true);
+        }
+        Secure.putIntForUser(resolver, Secure.NIGHT_DISPLAY_ACTIVATED, 1, user);
+    }
+
+    private void loadDisplaySettings() {
+        final ContentResolver resolver = mContext.getContentResolver();
+        mTrueToneEnabled = Secure.getIntForUser(resolver, SETTING_TRUE_TONE, 0, mUser) == 1;
+        if (!mEyeCareSupported) return;
+        final boolean rhythmic = Secure.getIntForUser(resolver, SETTING_RHYTHMIC, 1, mUser) == 1;
+        if (!rhythmic && mRhythmicEnabled) mEyeCareRhythm.clear();
+        mRhythmicEnabled = rhythmic;
+        mSelectedAppsOnly = Secure.getIntForUser(resolver, SETTING_SELECTED_APPS_ONLY, 0, mUser) == 1;
+        mApplyToHome = Secure.getIntForUser(
+                resolver, SETTING_HOME, mSelectedAppsOnly ? 0 : 1, mUser) == 1;
+        mSuggestionsEnabled = Secure.getIntForUser(
+                resolver, AthensEyeCareSuggestions.SETTING_ENABLED, 1, mUser) == 1;
         mPaperTexture = MathUtils.constrain(
                 Secure.getIntForUser(resolver, SETTING_PAPER_TEXTURE, 0, mUser),
                 0, V3_MAX_PAPER_TEXTURE);
@@ -568,17 +774,21 @@ final class AthensColorController implements AthensDisplayFeature.Listener {
 
     private int rhythmicCookie() {
         final LocalTime time = LocalTime.now();
-        return (mCategory << 16) | (time.getHour() * 60 + time.getMinute());
+        final int category = mFullscreen && !mHome && !mKeyguard ? mCategory : CATEGORY_DEFAULT;
+        final int minute = mEyeCareRhythm.adjustedMinute(time.getHour() * 60 + time.getMinute());
+        return (category << 16) | minute;
     }
 
     void dump(PrintWriter pw) {
         pw.println("Athens color: mode=" + mMode + " outputSetting=" + mAppliedSetting
                 + " panelOn=" + mPanelOn + " hdr=" + mHdr + " nativeHdr=" + mUseNativeHdrIntent
                 + " displayFeatureReady=" + mDisplayFeatureReady + " gameEffect=" + mGameEffect
+                + " videoEffect=" + mVideoEffect + " trueTone=" + mAppliedTrueTone
+                + " fingerprintIllumination=" + mFingerprintIllumination
                 + " appliedSdrMode=" + mAppliedSdrMode + " eyeStrength=" + mAppliedEyeStrength
                 + " paperColor=" + mAppliedPaperColor + " paperTexture=" + mAppliedPaperTexture
                 + " scopeAllowed=" + isEyeCareAllowedForForeground()
-                + " appCategory=" + mCategory);
+                + " rhythmic=" + mAppliedRhythmicCookie + " appCategory=" + mCategory);
     }
 
     private static int outputSetting(int mode) {
