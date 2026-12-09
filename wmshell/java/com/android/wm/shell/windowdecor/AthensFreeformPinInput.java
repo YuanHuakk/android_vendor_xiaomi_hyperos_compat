@@ -24,6 +24,7 @@ import static android.view.InputDevice.SOURCE_TOUCHSCREEN;
 import static android.view.WindowManager.TRANSIT_TO_BACK;
 
 import android.app.ActivityManager.RunningTaskInfo;
+import android.content.Context;
 import android.graphics.Rect;
 import android.util.Slog;
 import android.view.MotionEvent;
@@ -109,7 +110,7 @@ final class AthensFreeformPinInput {
         mSawDragMove = mGesture.getPointerId() >= 0;
     }
 
-    boolean finish(int taskId, MotionEvent event, SurfaceControl leash) {
+    boolean finish(int taskId, MotionEvent event, SurfaceControl leash, Rect lastDragBounds) {
         final RunningTaskInfo task = mTaskOrganizer.getRunningTaskInfo(taskId);
         if (!mSawDragMove || mToken == null || event.getActionMasked() != MotionEvent.ACTION_UP
                 || event.getDeviceId() != mDeviceId || !canPin(task, event)
@@ -140,23 +141,19 @@ final class AthensFreeformPinInput {
         final WindowContainerTransaction change = new WindowContainerTransaction()
                 .setAthensFreeformPin(task.token, task.athensFreeformPinGeneration, side,
                         target.centerY);
+        final Context context = mDisplays.getDisplayContext(task.displayId);
+        if (context == null) {
+            return false;
+        }
         try {
-            if (mTransitions.startTransition(TRANSIT_TO_BACK, change, null) == null) {
+            if (mTransitions.startTransition(TRANSIT_TO_BACK, change,
+                    AthensFreeformTransition.pin(context, task, side, lastDragBounds, leash,
+                            mTaskOrganizer)) == null) {
                 return false;
             }
         } catch (IllegalArgumentException | SecurityException e) {
             Slog.d(TAG, "Task changed before it could be pinned: " + taskId, e);
             return false;
-        }
-        // Drag positioning may have shifted the live leash. Restore its committed position
-        // while the organizer transition is queued, even if that request becomes stale.
-        if (leash != null && leash.isValid() && task.positionInParent != null) {
-            try (SurfaceControl.Transaction transaction = new SurfaceControl.Transaction()) {
-                transaction.setPosition(leash, task.positionInParent.x, task.positionInParent.y)
-                        .apply();
-            } catch (IllegalArgumentException e) {
-                Slog.d(TAG, "Task surface detached during pin: " + taskId, e);
-            }
         }
         return true;
     }

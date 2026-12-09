@@ -68,7 +68,14 @@ record AthensMiniWindowState(float scale, float visualRadius, int rotation, int 
         return new RecoveryBounds(left, top, left + fittedWidth, top + fittedHeight);
     }
 
-    float localRadius() {
-        return visualRadius / scale;
+    int clampMoveOrigin(int origin, int logicalSize, int safeStart, int safeEnd) {
+        final int maxOrigin = (int) Math.floor(safeEnd + 1d - logicalSize * (double) scale);
+        return Math.max(safeStart, Math.min(origin, maxOrigin));
+    }
+
+    float localRadius(int width, int height) {
+        final float radiusDp = normalFreeform ? 18f : 14f;
+        final float radius = Math.max(visualRadius, radiusDp * densityDpi / 160f);
+        return Math.min(radius / scale, Math.min(width, height) / 2f);
     }
 }

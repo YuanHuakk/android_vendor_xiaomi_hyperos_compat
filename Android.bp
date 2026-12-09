@@ -95,6 +95,7 @@ filegroup {
         "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinGesture.java",
         "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinHandleController.java",
         "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformPinInput.java",
+        "wmshell/java/com/android/wm/shell/windowdecor/AthensFreeformTransition.java",
     ],
     path: "wmshell/java",
     visibility: ["//frameworks/base/libs/WindowManager/Shell:__pkg__"],

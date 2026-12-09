@@ -34,10 +34,14 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -79,6 +83,9 @@ public final class AthensFreeformPinHandleController implements
     private static final String TAG = "AthensFreeformPin";
     private static final int TOUCH_TARGET_DP = 48;
     private static final int BUTTON_GAP_DP = 8;
+    private static final int TAB_WIDTH_DP = 28;
+    private static final int TAB_HEIGHT_DP = 38;
+    private static final int ICON_SIZE_DP = 18;
     private static final long RESTORE_COOLDOWN_MS = 1200;
 
     private final Context mContext;
@@ -345,7 +352,7 @@ public final class AthensFreeformPinHandleController implements
             final PinTarget target = targets.get(i);
             final int top = fitHandleTop(target.centerY(), minimumTop, stable.bottom, size,
                     stride, count - i - 1);
-            if (displayHandle(target, new Rect(x, top, x + size, top + size), gap)) {
+            if (displayHandle(target, new Rect(x, top, x + size, top + size))) {
                 visibleHandles.add(target.taskId());
                 minimumTop = top + stride;
             }
@@ -359,7 +366,7 @@ public final class AthensFreeformPinHandleController implements
         return Math.clamp((long) centerY - size / 2, minimumTop, maximumTop);
     }
 
-    private boolean displayHandle(PinTarget target, Rect bounds, int padding) {
+    private boolean displayHandle(PinTarget target, Rect bounds) {
         PinHandle handle = mHandles.get(target.taskId());
         if (handle != null && !handle.target.equals(target)) {
             removeHandle(handle);
@@ -372,13 +379,12 @@ public final class AthensFreeformPinHandleController implements
                 if (context == null) {
                     return false;
                 }
-                handle = new PinHandle(context, target, bounds, padding);
+                handle = new PinHandle(context, target, bounds);
                 handle.windowManager.addView(handle.button, handle.params);
                 mHandles.put(target.taskId(), handle);
             } else if (!handle.bounds.equals(bounds)) {
                 handle.bounds.set(bounds);
                 handle.position(bounds);
-                handle.button.setPadding(padding, padding, padding, padding);
                 handle.windowManager.updateViewLayout(handle.button, handle.params);
             }
             return true;
@@ -443,7 +449,8 @@ public final class AthensFreeformPinHandleController implements
             handle.button.setEnabled(false);
         }
         try {
-            mTransitions.startTransition(TRANSIT_TO_FRONT, wct, null /* handler */);
+            mTransitions.startTransition(TRANSIT_TO_FRONT, wct,
+                    AthensFreeformTransition.restore(mContext, token, target.side()));
             if (handle != null) {
                 mHandler.postDelayed(handle.endCooldown, RESTORE_COOLDOWN_MS);
             }
@@ -483,7 +490,7 @@ public final class AthensFreeformPinHandleController implements
         final ImageButton button;
         final Runnable endCooldown;
 
-        PinHandle(Context context, PinTarget target, Rect bounds, int padding) {
+        PinHandle(Context context, PinTarget target, Rect bounds) {
             this.target = target;
             this.bounds = new Rect(bounds);
             windowManager = context.getSystemService(WindowManager.class);
@@ -502,7 +509,7 @@ public final class AthensFreeformPinHandleController implements
             button.setImageDrawable(icon);
             button.setContentDescription(context.getString(R.string.restore_button_text, label));
             button.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            button.setPadding(padding, padding, padding, padding);
+            styleButton(context);
             button.setFilterTouchesWhenObscured(true);
             button.setOnClickListener(view -> restore(this));
             endCooldown = () -> {
@@ -521,6 +528,35 @@ public final class AthensFreeformPinHandleController implements
             params.setTrustedOverlay();
             params.setTitle("AthensFreeformPin:" + target.taskId());
             position(bounds);
+        }
+
+        private void styleButton(Context context) {
+            final float density = context.getResources().getDisplayMetrics().density;
+            final boolean left = target.side() == ATHENS_FREEFORM_PIN_LEFT;
+            final int tabWidth = Math.round(TAB_WIDTH_DP * density);
+            final int tabHeight = Math.round(TAB_HEIGHT_DP * density);
+            final int iconSize = Math.round(ICON_SIZE_DP * density);
+            final int horizontalInset = bounds.width() - tabWidth;
+            final int verticalInset = (bounds.height() - tabHeight) / 2;
+            final int iconX = (tabWidth - iconSize) / 2;
+            final int iconY = (bounds.height() - iconSize) / 2;
+            final float outerRadius = 4 * density;
+            final float innerRadius = 13 * density;
+            final float leftRadius = left ? outerRadius : innerRadius;
+            final float rightRadius = left ? innerRadius : outerRadius;
+            final boolean dark = (context.getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            final GradientDrawable tab = new GradientDrawable();
+            tab.setColor(context.getColor(dark ? android.R.color.system_neutral1_900
+                    : android.R.color.system_neutral1_50));
+            tab.setCornerRadii(new float[] {leftRadius, leftRadius, rightRadius, rightRadius,
+                    rightRadius, rightRadius, leftRadius, leftRadius});
+            final RippleDrawable ripple = new RippleDrawable(
+                    ColorStateList.valueOf(dark ? 0x33FFFFFF : 0x22000000), tab, null);
+            button.setBackground(new InsetDrawable(ripple, left ? 0 : horizontalInset,
+                    verticalInset, left ? horizontalInset : 0, verticalInset));
+            button.setPadding(left ? iconX : iconX + horizontalInset, iconY,
+                    left ? iconX + horizontalInset : iconX, iconY);
         }
 
         void position(Rect bounds) {
