@@ -9,5 +9,16 @@ interface EarbudsBackend {
 
     void setMode(int mode);
 
+    default void setFeature(int feature, int value) {}
+
+    default void rename(String name) {}
+
+    default void ring(int sides) {}
+
+    default void closeAfterStop(Runnable closed) {
+        close();
+        closed.run();
+    }
+
     void close();
 }

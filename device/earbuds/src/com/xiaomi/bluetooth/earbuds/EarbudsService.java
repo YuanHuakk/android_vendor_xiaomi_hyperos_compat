@@ -26,6 +26,15 @@ public final class EarbudsService extends Service {
     private static final String PERMISSION = "com.xiaomi.bluetooth.permission.CONTROL_EARBUDS";
     // Messenger contract shared with Settings' AthensEarbudsController.
     private static final int OPEN = 1, SET_MODE = 2, CLOSE = 3, STATE = 4, BATTERY = 5;
+    private static final int FEATURE_STATE = 6, SET_FEATURE = 7;
+    private static final int DEVICE_INFO = 8, RENAME = 9, RING = 10;
+
+    private record OpenRequest(EarbudsService service, Messenger owner, String address) {}
+
+    // The OEM engine is shared across service instances within this process.
+    private static boolean sClosingBackend;
+    private static OpenRequest sDeferredOpen;
+
     private Handler mHandler;
     private Messenger mEndpoint;
     private Messenger mOwner;
@@ -60,11 +69,20 @@ public final class EarbudsService extends Service {
         try {
             if (message.what == OPEN) {
                 open(message.replyTo, message.getData().getString("address"));
+            } else if (message.what == CLOSE && sDeferredOpen != null && sDeferredOpen.service() == this
+                    && sDeferredOpen.owner().getBinder().equals(message.replyTo.getBinder())) {
+                sDeferredOpen = null;
             } else if (mOwner != null && mOwner.getBinder().equals(message.replyTo.getBinder())) {
                 if (message.what == CLOSE) {
                     close();
                 } else if (message.what == SET_MODE && mBackend != null) {
                     mBackend.setMode(message.arg1);
+                } else if (message.what == SET_FEATURE && mBackend != null) {
+                    mBackend.setFeature(message.arg1, message.arg2);
+                } else if (message.what == RENAME && mBackend != null) {
+                    mBackend.rename(message.getData().getString("name"));
+                } else if (message.what == RING && mBackend != null) {
+                    mBackend.ring(message.arg1);
                 }
             }
         } catch (RuntimeException e) {
@@ -86,6 +104,10 @@ public final class EarbudsService extends Service {
 
     private void open(Messenger owner, String address) {
         close();
+        if (sClosingBackend) {
+            sDeferredOpen = new OpenRequest(this, owner, address);
+            return;
+        }
         if (!hasBluetoothPermissions()) {
             Log.w(TAG, "BLUETOOTH_CONNECT/SCAN not granted; earbud controls unavailable");
             return;
@@ -171,26 +193,38 @@ public final class EarbudsService extends Service {
             if (identity != null
                     && identity.getVendorIdSource() == 1
                     && identity.getVendorId() == 0x004c) {
-                if (!AirPodsBackend.supportsAnc(identity.getProductId())) {
+                if (!AirPodsBackend.supportsControl(identity.getProductId())) {
                     publish(-1, false, false);
                     return;
                 }
                 mBackend =
                         new AirPodsBackend(
                                 mHandler,
+                                identity.getProductId(),
                                 (mode, mask, busy, error) -> {
                                     if (session == mSession) publish(mode, mask, busy, error);
+                                },
+                                (levels, chargingMask) -> {
+                                    if (session == mSession) publishBattery(levels, chargingMask);
                                 });
             } else {
                 mBackend =
                         new MmaBackend(
                                 getApplicationContext(),
                                 mHandler,
-                                (mode, busy, error) -> {
-                                    if (session == mSession) publish(mode, busy, error);
+                                (mode, mask, busy, error) -> {
+                                    if (session == mSession) publish(mode, mask, busy, error);
                                 },
                                 (levels, chargingMask) -> {
                                     if (session == mSession) publishBattery(levels, chargingMask);
+                                },
+                                (feature, value, busy, error) -> {
+                                    if (session == mSession) {
+                                        publishFeature(feature, value, busy, error);
+                                    }
+                                },
+                                info -> {
+                                    if (session == mSession) reply(DEVICE_INFO, info);
                                 });
             }
             mBackend.connect(device);
@@ -214,7 +248,7 @@ public final class EarbudsService extends Service {
     }
 
     private void publish(int mode, boolean busy, boolean error) {
-        publish(mode, 7, busy, error);
+        publish(mode, 0, busy, error);
     }
 
     private void publish(int mode, int mask, boolean busy, boolean error) {
@@ -233,6 +267,15 @@ public final class EarbudsService extends Service {
         reply(BATTERY, battery);
     }
 
+    private void publishFeature(int feature, int value, boolean busy, boolean error) {
+        Bundle state = new Bundle();
+        state.putInt("feature", feature);
+        state.putInt("value", value);
+        state.putBoolean("busy", busy);
+        state.putBoolean("error", error);
+        reply(FEATURE_STATE, state);
+    }
+
     private void reply(int what, Bundle state) {
         if (mOwner == null) return;
         state.putString("address", mAddress);
@@ -247,6 +290,7 @@ public final class EarbudsService extends Service {
 
     private void close() {
         ++mSession;
+        if (sDeferredOpen != null && sDeferredOpen.service() == this) sDeferredOpen = null;
         stopIdentityProbe();
         if (mOwner != null && mLinked) {
             mOwner.getBinder().unlinkToDeath(mDeath, 0);
@@ -256,15 +300,24 @@ public final class EarbudsService extends Service {
         mDeath = null;
         mAddress = null;
         if (mBackend != null) {
-            mBackend.close();
+            EarbudsBackend backend = mBackend;
             mBackend = null;
+            sClosingBackend = true;
+            backend.closeAfterStop(() -> {
+                sClosingBackend = false;
+                OpenRequest request = sDeferredOpen;
+                sDeferredOpen = null;
+                if (request != null) request.service().open(request.owner(), request.address());
+            });
         }
     }
 
     @Override
     public boolean onUnbind(Intent intent) {
         String address = intent.getStringExtra("address");
-        if (address != null && address.equals(mAddress)) close();
+        if (address != null && (address.equals(mAddress)
+                || (sDeferredOpen != null && sDeferredOpen.service() == this
+                        && address.equals(sDeferredOpen.address())))) close();
         return false;
     }
 

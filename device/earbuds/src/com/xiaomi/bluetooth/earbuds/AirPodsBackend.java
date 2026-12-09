@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.BiConsumer;
 
 final class AirPodsBackend implements EarbudsBackend {
     interface Callback {
@@ -23,7 +24,10 @@ final class AirPodsBackend implements EarbudsBackend {
     private static final String TAG = "AthensAirPods";
     private static final Set<String> ANC_MODELS =
             Set.of("1B20", "0E20", "1420", "2420", "2720", "0A20", "1F20");
+    private static final Set<String> BATTERY_ONLY_MODELS = Set.of("0220", "0F20", "1320", "1920");
     private static final byte[] CONTROL = {4, 0, 4, 0, 9, 0};
+    private static final byte[] BATTERY = {4, 0, 4, 0, 4, 0};
+    private static final int BATTERY_UNKNOWN = BluetoothDevice.BATTERY_LEVEL_UNKNOWN;
     private static final byte[][] INITIALIZATION = {
         {0, 0, 4, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0},
         {4, 0, 4, 0, 15, 0, -1, -1, -2, -1},
@@ -33,6 +37,8 @@ final class AirPodsBackend implements EarbudsBackend {
 
     private final Handler mHandler;
     private final Callback mCallback;
+    private final BiConsumer<int[], Integer> mBatteryCallback;
+    private final boolean mSupportsAnc;
     private final Object mSocketLock = new Object();
     private final ExecutorService mWriter =
             Executors.newSingleThreadExecutor(
@@ -50,9 +56,12 @@ final class AirPodsBackend implements EarbudsBackend {
     private final Runnable mConnectionTimeout = () -> disconnected(null);
     private final Runnable mWriteTimeout = this::onWriteTimeout;
 
-    AirPodsBackend(Handler handler, Callback callback) {
+    AirPodsBackend(Handler handler, int productId, Callback callback,
+            BiConsumer<int[], Integer> batteryCallback) {
         mHandler = handler;
         mCallback = callback;
+        mBatteryCallback = batteryCallback;
+        mSupportsAnc = ANC_MODELS.contains(modelCode(productId));
     }
 
     private void onWriteTimeout() {
@@ -62,11 +71,14 @@ final class AirPodsBackend implements EarbudsBackend {
         }
     }
 
-    static boolean supportsAnc(int productId) {
+    static boolean supportsControl(int productId) {
+        String code = modelCode(productId);
+        return ANC_MODELS.contains(code) || BATTERY_ONLY_MODELS.contains(code);
+    }
+
+    private static String modelCode(int productId) {
         // DIP provides a numeric ID; the 406 model table uses its little-endian bytes.
-        String code =
-                String.format(Locale.ROOT, "%02X%02X", productId & 0xff, (productId >>> 8) & 0xff);
-        return ANC_MODELS.contains(code);
+        return String.format(Locale.ROOT, "%02X%02X", productId & 0xff, (productId >>> 8) & 0xff);
     }
 
     @Override
@@ -93,8 +105,7 @@ final class AirPodsBackend implements EarbudsBackend {
                     () -> {
                         if (mClosed) return;
                         mHandler.removeCallbacks(mConnectionTimeout);
-                        // A connected socket is insufficient; require an actual listening-mode
-                        // reply.
+                        // Wait for a real ANC or component-battery notification.
                         mHandler.postDelayed(mConnectionTimeout, 8000);
                         initialize();
                     });
@@ -110,18 +121,29 @@ final class AirPodsBackend implements EarbudsBackend {
                 System.arraycopy(chunk, 0, pending, oldSize, size);
                 int consumed = 0;
                 for (int i = 0; i + CONTROL.length <= pending.length; ) {
-                    if (!matchesControl(pending, i)) {
-                        consumed = ++i;
-                        continue;
-                    }
-                    if (i + 11 > pending.length) break;
-                    if ((pending[i + 6] & 0xff) == 0x0d) {
-                        int raw = pending[i + 7] & 0xff;
-                        if (raw >= 1 && raw <= 4) {
-                            mHandler.post(() -> onMode(raw - 1));
+                    if (matchesHeader(pending, i, CONTROL)) {
+                        if (i + 11 > pending.length) break;
+                        if (mSupportsAnc && (pending[i + 6] & 0xff) == 0x0d) {
+                            int raw = pending[i + 7] & 0xff;
+                            if (raw >= 1 && raw <= 4) {
+                                mHandler.post(() -> onMode(raw - 1));
+                            }
                         }
+                        i += 11;
+                    } else if (matchesHeader(pending, i, BATTERY)) {
+                        if (i + 7 > pending.length) break;
+                        int parts = pending[i + 6] & 0xff;
+                        if (parts < 1 || parts > 3) {
+                            consumed = ++i;
+                            continue;
+                        }
+                        int end = i + 7 + parts * 5;
+                        if (end > pending.length) break;
+                        readBattery(pending, i + 7, end);
+                        i = end;
+                    } else {
+                        i++;
                     }
-                    i += 11;
                     consumed = i;
                 }
                 pending = Arrays.copyOfRange(pending, consumed, pending.length);
@@ -131,11 +153,42 @@ final class AirPodsBackend implements EarbudsBackend {
         }
     }
 
-    private static boolean matchesControl(byte[] bytes, int offset) {
-        for (int i = 0; i < CONTROL.length; i++) {
-            if (bytes[offset + i] != CONTROL[i]) return false;
+    private static boolean matchesHeader(byte[] bytes, int offset, byte[] header) {
+        for (int i = 0; i < header.length; i++) {
+            if (bytes[offset + i] != header[i]) return false;
         }
         return true;
+    }
+
+    private void readBattery(byte[] bytes, int start, int end) {
+        boolean singleBattery = end - start == 5 && bytes[start] == 1;
+        int[] levels = singleBattery
+                ? new int[] {BATTERY_UNKNOWN}
+                : new int[] {BATTERY_UNKNOWN, BATTERY_UNKNOWN, BATTERY_UNKNOWN};
+        int chargingMask = 0;
+        for (int i = start; i < end; i += 5) {
+            int index = switch (bytes[i] & 0xff) {
+                case 1 -> singleBattery ? 0 : -1;
+                case 4 -> 0; // Left
+                case 2 -> 1; // Right
+                case 8 -> 2; // Case
+                default -> -1;
+            };
+            if (index < 0) continue;
+            int level = bytes[i + 2] & 0xff;
+            int status = bytes[i + 3] & 0xff;
+            if (level > 100 || (status != 1 && status != 2)) continue;
+            levels[index] = level;
+            if (status == 1) chargingMask |= 1 << index;
+        }
+        int charging = chargingMask;
+        mHandler.post(() -> {
+            if (mClosed) return;
+            if (Arrays.stream(levels).anyMatch(level -> level >= 0)) {
+                mHandler.removeCallbacks(mConnectionTimeout);
+            }
+            mBatteryCallback.accept(levels, charging);
+        });
     }
 
     private void initialize() {
@@ -170,12 +223,12 @@ final class AirPodsBackend implements EarbudsBackend {
 
     @Override
     public void setMode(int mode) {
-        if (mClosed
-                || mMode < 0
-                || mRequestedMode >= 0
-                || mode < 0
-                || mode > 3
-                || (mMask & (1 << mode)) == 0) return;
+        if (mClosed || !mSupportsAnc) return;
+        if (mMode < 0 || mRequestedMode >= 0 || mode < 0 || mode > 3
+                || (mMask & (1 << mode)) == 0 || mode == mMode) {
+            mCallback.onState(mMode, mMask, mRequestedMode >= 0, false);
+            return;
+        }
         mRequestedMode = mode;
         mCallback.onState(mMode, mMask, true, false);
         mHandler.postDelayed(mWriteTimeout, 4000);
@@ -204,6 +257,7 @@ final class AirPodsBackend implements EarbudsBackend {
         if (mClosed) return;
         if (error != null) Log.w(TAG, "Control connection unavailable", error);
         mCallback.onState(-1, 0, false, true);
+        mBatteryCallback.accept(new int[] {BATTERY_UNKNOWN, BATTERY_UNKNOWN, BATTERY_UNKNOWN}, 0);
         close();
     }
 
