@@ -6,6 +6,7 @@
 package com.android.server.audio;
 
 import android.app.ActivityManager;
+import android.app.ActivityManagerInternal;
 import android.app.ActivityTaskManager;
 import android.app.AppGlobals;
 import android.app.TaskStackListener;
@@ -25,11 +26,15 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import android.util.Slog;
 
+import com.android.internal.util.ArrayUtils;
+import com.android.server.LocalServices;
+
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.function.IntSupplier;
@@ -201,6 +206,7 @@ final class AthensBoseController {
     void onUserSwitched() {
         mForegroundPackage = null;
         mForegroundUid = Process.INVALID_UID;
+        mPlaybackDolbyProfile = getCurrentPlaybackDolbyProfile();
         refresh();
         if (mStarted && mGameTuning.hasPresets()) {
             mHandler.removeCallbacks(mReadForeground);
@@ -263,15 +269,24 @@ final class AthensBoseController {
         for (int uid : playingUids) {
             mPlayingDolbyProfiles.computeIfAbsent(uid, this::getDolbyProfileForUid);
         }
-        if (!mPlayingDolbyProfiles.isEmpty()) {
-            final int profile = mPlayingDolbyProfiles.values().iterator().next();
-            if (profile != mPlaybackDolbyProfile) {
-                mPlaybackDolbyProfile = profile;
-                if (mOnSpeaker && mAppliedMode == CLASSIC && mAppliedPreset != CLEAR_VOICE) {
-                    refresh();
-                }
+        final int profile = getCurrentPlaybackDolbyProfile();
+        if (profile != mPlaybackDolbyProfile) {
+            mPlaybackDolbyProfile = profile;
+            if (mOnSpeaker && mAppliedMode == CLASSIC && mAppliedPreset != CLEAR_VOICE) {
+                refresh();
             }
         }
+    }
+
+    private int getCurrentPlaybackDolbyProfile() {
+        final int[] currentProfiles = LocalServices.getService(ActivityManagerInternal.class)
+                .getCurrentProfileIds();
+        for (Map.Entry<Integer, Integer> playback : mPlayingDolbyProfiles.entrySet()) {
+            if (ArrayUtils.contains(currentProfiles, UserHandle.getUserId(playback.getKey()))) {
+                return playback.getValue();
+            }
+        }
+        return DEFAULT;
     }
 
     private int getDolbyProfileForUid(int uid) {
