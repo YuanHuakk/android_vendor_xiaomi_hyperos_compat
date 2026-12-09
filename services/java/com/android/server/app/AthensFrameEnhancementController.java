@@ -54,6 +54,7 @@ import android.view.SurfaceControlHdrLayerInfoListener;
 import com.android.server.DisplayRefreshRateController;
 import com.android.server.LocalServices;
 import com.android.server.display.DisplayControl;
+import com.android.server.display.color.ColorDisplayService.ColorDisplayServiceInternal;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -432,6 +433,7 @@ final class AthensFrameEnhancementController {
         }
         if (mConnection != null && mConnection.binder().isBinderAlive()
                 && ServiceManager.checkService(SERVICE) == mConnection.binder()) {
+            if (mActive != null && mActive.kind() == VIDEO) setVideoEffectActive(false);
             mActive = null;
             mResetRequired = false;
             mNativeGameBypassCheckAt = 0;
@@ -467,8 +469,11 @@ final class AthensFrameEnhancementController {
         mPending = null;
         if (pending == null || mActive != null || !pending.equals(getEligibleScene())) return;
         final boolean nativeGame = pending.kind() == NATIVE_GAME;
+        final boolean video = pending.kind() == VIDEO;
         final boolean held = !nativeGame || holdNativeGameMode(pending);
+        if (video) setVideoEffectActive(true);
         if (!held || !send(pending.kind(), true, pending.refreshRate(), pending.profile())) {
+            if (video) setVideoEffectActive(false);
             if (nativeGame) {
                 if (!held && mPhysicalPreparation != null) {
                     mFailedPhysicalPreparation = mPhysicalPreparation;
@@ -486,6 +491,12 @@ final class AthensFrameEnhancementController {
             mSubmittedNativeLeafTaskId = mNativeGameSession.getTrackedTaskId();
             mHandler.postDelayed(mExpireNativeGameModeRequest, NATIVE_GAME_MODE_REQUEST_TIMEOUT_MS);
         }
+    }
+
+    private static void setVideoEffectActive(boolean active) {
+        final ColorDisplayServiceInternal colors =
+                LocalServices.getService(ColorDisplayServiceInternal.class);
+        if (colors != null) colors.setAthensVideoEffectActive(active);
     }
 
     private boolean holdNativeGameMode(Scene scene) {
@@ -1290,8 +1301,10 @@ final class AthensFrameEnhancementController {
             mEffectAcceptanceUntil = 0;
             mHandler.removeCallbacks(mExpireEffectConfirmation);
             mLastDeferredScene = null;
-            setMemcPacing(true);
-            if (nativeGame && (required & EFFECT_MEMC) != 0) publishSceneFpsSession(active);
+            if ((required & EFFECT_MEMC) != 0) {
+                setMemcPacing(true);
+                if (nativeGame) publishSceneFpsSession(active);
+            }
         }
     }
 

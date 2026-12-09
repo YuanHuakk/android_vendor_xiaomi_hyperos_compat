@@ -99,7 +99,8 @@ final class AthensGameThermalCallGate {
     private static int mergePhoneState(int previous, int next) {
         if (next == CALL_STATE_OFFHOOK || next == CALL_STATE_IDLE) return next;
         // A new incoming call may make Telecom report RINGING during an existing call.
-        if (next == CALL_STATE_RINGING || previous == CALL_STATE_OFFHOOK) return previous;
+        if (previous == CALL_STATE_OFFHOOK) return previous;
+        if (next == CALL_STATE_RINGING) return next;
         return UNKNOWN;
     }
 }

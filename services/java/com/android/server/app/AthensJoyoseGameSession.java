@@ -52,6 +52,7 @@ final class AthensJoyoseGameSession {
     private final AthensJoyoseGameProfiles mProfiles;
     private final AthensGameThermalPolicy mThermalPolicy;
     private final Runnable mExpireFps = this::expireFps;
+    private final Runnable mPollStandaloneSrTemperature = this::pollStandaloneSrTemperature;
     private ITaskFpsCallback mCallback;
     private int mTaskId = ActivityTaskManager.INVALID_TASK_ID;
     private int mUserId;
@@ -140,39 +141,9 @@ final class AthensJoyoseGameSession {
             mUserId = task.userId;
             mPackage = pkg;
             mMode = mode;
-            final ITaskFpsCallback callback = new ITaskFpsCallback.Stub() {
-                @Override
-                public void onFpsReported(float fps) {
-                    final long observedAt = SystemClock.uptimeMillis();
-                    mHandler.post(() -> {
-                        if (mCallback != this) return;
-                        if (observedAt < mFpsObservedAt) return;
-                        mFps = fps;
-                        mFpsObservedAt = observedAt;
-                        final long now = SystemClock.uptimeMillis();
-                        long nextExpiration = FPS_EXPIRY_MS - (now - observedAt);
-                        if (mSelection != null && mSelection.isTolerableFpsDeparture(fps)) {
-                            if (mFpsDepartureSince < 0) {
-                                mFpsDepartureSince = observedAt;
-                            }
-                            final long remaining = FPS_DEPARTURE_CONFIRMATION_MS
-                                    - (now - mFpsDepartureSince);
-                            nextExpiration = Math.min(nextExpiration, remaining);
-                        } else {
-                            mFpsDepartureSince = -1;
-                        }
-                        mHandler.removeCallbacks(mExpireFps);
-                        mHandler.postDelayed(mExpireFps, Math.max(0, nextExpiration));
-                        reportSelectionUpdate();
-                    });
-                }
-            };
-            try {
-                WindowManagerGlobal.getWindowManagerService().registerTaskFpsCallback(taskId,
-                        callback);
-                mCallback = callback;
-            } catch (RemoteException | RuntimeException e) {
-                // A task may disappear between the foreground query and listener registration.
+            if (mode == MODE_SR) {
+                mHandler.postDelayed(mPollStandaloneSrTemperature, TEMPERATURE_SAMPLE_MS);
+            } else if (!registerTaskFpsCallback(taskId)) {
                 clear();
                 return false;
             }
@@ -185,6 +156,50 @@ final class AthensJoyoseGameSession {
             mFpsDepartureSince = -1;
         }
         return true;
+    }
+
+    private boolean registerTaskFpsCallback(int taskId) {
+        final ITaskFpsCallback callback = new ITaskFpsCallback.Stub() {
+            @Override
+            public void onFpsReported(float fps) {
+                // SurfaceFlinger reports zero when it cannot calculate a frame rate.
+                // Leave the last valid sample on its original expiration schedule.
+                if (!Float.isFinite(fps) || fps <= 0) return;
+                final long observedAt = SystemClock.uptimeMillis();
+                mHandler.post(() -> {
+                    if (mCallback != this) return;
+                    if (observedAt < mFpsObservedAt) return;
+                    mFps = fps;
+                    mFpsObservedAt = observedAt;
+                    final long now = SystemClock.uptimeMillis();
+                    long nextExpiration = FPS_EXPIRY_MS - (now - observedAt);
+                    if (mSelection != null && mSelection.isTolerableFpsDeparture(fps)) {
+                        if (mFpsDepartureSince < 0) {
+                            mFpsDepartureSince = observedAt;
+                        }
+                        final long remaining = FPS_DEPARTURE_CONFIRMATION_MS
+                                - (now - mFpsDepartureSince);
+                        if (remaining > 0) {
+                            nextExpiration = Math.min(nextExpiration, remaining);
+                        }
+                    } else {
+                        mFpsDepartureSince = -1;
+                    }
+                    mHandler.removeCallbacks(mExpireFps);
+                    mHandler.postDelayed(mExpireFps, Math.max(0, nextExpiration));
+                    reportSelectionUpdate();
+                });
+            }
+        };
+        try {
+            WindowManagerGlobal.getWindowManagerService().registerTaskFpsCallback(taskId,
+                    callback);
+            mCallback = callback;
+            return true;
+        } catch (RemoteException | RuntimeException e) {
+            // A task may disappear between the foreground query and listener registration.
+            return false;
+        }
     }
 
     int getTrackedTaskId() {
@@ -209,7 +224,7 @@ final class AthensJoyoseGameSession {
 
     private AthensJoyoseGameProfiles.Selection selectAtPanelRate(int panelHz) {
         final long now = SystemClock.uptimeMillis();
-        if (!hasFreshFps(now)) return null;
+        if (mMode != MODE_SR && !hasFreshFps(now)) return null;
         if (now >= mNextTemperatureSample) {
             mNextTemperatureSample = now + TEMPERATURE_SAMPLE_MS;
             final int milliC = readThermalNode(BOARD_TEMPERATURE);
@@ -247,6 +262,13 @@ final class AthensJoyoseGameSession {
                 && now - mFpsObservedAt < FPS_EXPIRY_MS;
     }
 
+    private void pollStandaloneSrTemperature() {
+        // LDSR does not depend on game cadence. Keep checking the board while it is idle.
+        mNextTemperatureSample = 0;
+        mHandler.postDelayed(mPollStandaloneSrTemperature, TEMPERATURE_SAMPLE_MS);
+        reportSelectionUpdate();
+    }
+
     private void reportSelectionUpdate() {
         if (mPreparationRequested || refreshSelection()) {
             mReevaluate.run();
@@ -262,8 +284,14 @@ final class AthensJoyoseGameSession {
     }
 
     private void expireFps() {
-        mFps = Float.NaN;
-        mFpsDepartureSince = -1;
+        final long remaining = FPS_EXPIRY_MS - (SystemClock.uptimeMillis() - mFpsObservedAt);
+        if (remaining > 0) {
+            // The departure grace period can end while the latest FPS sample is still valid.
+            mHandler.postDelayed(mExpireFps, remaining);
+        } else {
+            mFps = Float.NaN;
+            mFpsDepartureSince = -1;
+        }
         reportSelectionUpdate();
     }
 
@@ -275,6 +303,7 @@ final class AthensJoyoseGameSession {
         final ITaskFpsCallback callback = mCallback;
         mCallback = null;
         mHandler.removeCallbacks(mExpireFps);
+        mHandler.removeCallbacks(mPollStandaloneSrTemperature);
         mTaskId = ActivityTaskManager.INVALID_TASK_ID;
         mPackage = null;
         mFps = Float.NaN;
