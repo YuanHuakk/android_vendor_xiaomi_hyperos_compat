@@ -21,6 +21,7 @@ filegroup {
     name: "athens-hfcl-display-sources",
     srcs: [
         "display/java/com/android/server/display/AthensAssistLightSensor.java",
+        "display/java/com/android/server/display/AthensFastBrightening.java",
         "display/java/com/android/server/display/brightness/clamper/AppWindowBrightnessPolicy.java",
         "display/java/com/android/server/display/color/AthensColorController.java",
         "display/java/com/android/server/display/color/AthensDisplayFeature.java",
