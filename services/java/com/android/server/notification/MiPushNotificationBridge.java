@@ -16,8 +16,10 @@ import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Binder;
 import android.os.UserHandle;
+import android.os.VibrationEffect;
 import android.provider.Settings;
 import android.service.notification.StatusBarNotification;
+import android.text.TextUtils;
 import android.util.ArrayMap;
 
 import com.android.internal.R;
@@ -30,6 +32,8 @@ final class MiPushNotificationBridge {
     static final String BROKER = "com.xiaomi.xmsf";
     // Stock XMSF uses an untagged notification ID. Keep these IDs separate from the app's own.
     static final String FORWARDED_TAG = "com.android.server.notification.MiPushForwarded";
+    private static final String FORWARDED_GROUP_PREFIX = FORWARDED_TAG + ":";
+    private static final String BROKER_SUMMARY_CHANNEL = "groupSummary";
 
     private static final byte[] STOCK_CERT = HexFormat.of().parseHex(
             "c9009d01ebf9f5d0302bc71b2fe9aa9a47a432bba17308a3111b75d7b2149025");
@@ -67,7 +71,41 @@ final class MiPushNotificationBridge {
         if (target == null || target.isEmpty() || BROKER.equals(target)) {
             return null;
         }
-        return isChannelForTarget(notification.getChannelId(), target) ? target : null;
+        return isChannelForTarget(notification.getChannelId(), target)
+                || isBrokerGroupSummary(notification) ? target : null;
+    }
+
+    static boolean isBrokerGroupSummary(Notification notification) {
+        return BROKER_SUMMARY_CHANNEL.equals(notification.getChannelId())
+                && notification.isGroupSummary()
+                && !TextUtils.isEmpty(notification.getGroup());
+    }
+
+    @Nullable
+    static String toForwardedGroup(@Nullable String group) {
+        return group == null ? null : FORWARDED_GROUP_PREFIX + group;
+    }
+
+    @Nullable
+    static String toBrokerGroup(@Nullable String group) {
+        return group != null && group.startsWith(FORWARDED_GROUP_PREFIX)
+                ? group.substring(FORWARDED_GROUP_PREFIX.length()) : group;
+    }
+
+    @Nullable
+    static String findForwardedChildChannel(List<NotificationRecord> records, String target,
+            int userId, String group) {
+        for (NotificationRecord record : records) {
+            final StatusBarNotification sbn = record.getSbn();
+            final Notification notification = sbn.getNotification();
+            if (sbn.getUserId() == userId && target.equals(sbn.getPackageName())
+                    && isForwarded(target, sbn.getOpPkg(), sbn.getTag())
+                    && group.equals(notification.getGroup()) && !notification.isGroupSummary()
+                    && isChannelForTarget(notification.getChannelId(), target)) {
+                return notification.getChannelId();
+            }
+        }
+        return null;
     }
 
     private static boolean isChannelForTarget(@Nullable String channelId, String target) {
@@ -138,8 +176,9 @@ final class MiPushNotificationBridge {
         channel.setDescription(source.getDescription());
         channel.enableLights(source.shouldShowLights());
         channel.setLightColor(source.getLightColor());
-        if (source.getVibrationEffect() != null && source.getVibrationPattern() == null) {
-            channel.setVibrationEffect(source.getVibrationEffect());
+        final VibrationEffect vibration = source.getVibrationEffect();
+        if (vibration != null) {
+            channel.setVibrationEffect(vibration);
         } else {
             channel.setVibrationPattern(source.getVibrationPattern());
         }
