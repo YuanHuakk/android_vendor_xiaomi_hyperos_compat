@@ -18,9 +18,11 @@ import android.os.RemoteException;
 import android.os.UserManager;
 import android.util.Log;
 
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -39,13 +41,15 @@ public final class AthensTsmRecovery {
     private static final long RECOVERY_TIMEOUT_MS = 9_000;
     private static final IBinder PROCESS_OWNER = new Binder();
 
-    // Acquiring a cold provider can block. Keep the deadline independent of that worker.
-    private static final ScheduledExecutorService WORK = Executors.newScheduledThreadPool(2,
-            task -> {
-                Thread thread = new Thread(task, TAG);
-                thread.setDaemon(true);
-                return thread;
-            });
+    private static final ThreadFactory THREADS = task -> {
+        Thread thread = new Thread(task, TAG);
+        thread.setDaemon(true);
+        return thread;
+    };
+    // Both provider workers can be waiting on Binder after successive owner deaths.
+    private static final ExecutorService WORK = Executors.newFixedThreadPool(2, THREADS);
+    private static final ScheduledExecutorService TIMEOUTS =
+            Executors.newSingleThreadScheduledExecutor(THREADS);
 
     private AthensTsmRecovery() {}
 
@@ -94,7 +98,7 @@ public final class AthensTsmRecovery {
     static void request(Application nfc, Consumer<Boolean> completion) {
         Log.i(TAG, "Requesting original TSM close after raw owner process death");
         final Request request = new Request(completion);
-        request.deadline = WORK.schedule(() -> request.finish(false), RECOVERY_TIMEOUT_MS,
+        request.deadline = TIMEOUTS.schedule(() -> request.finish(false), RECOVERY_TIMEOUT_MS,
                 TimeUnit.MILLISECONDS);
         WORK.execute(() -> request.start(nfc));
     }
@@ -127,6 +131,9 @@ public final class AthensTsmRecovery {
         }
 
         void start(Application nfc) {
+            if (finished.get()) {
+                return;
+            }
             try {
                 final UserManager users = nfc.getSystemService(UserManager.class);
                 final ApplicationInfo tsm = nfc.getPackageManager().getApplicationInfo(TSM, 0);

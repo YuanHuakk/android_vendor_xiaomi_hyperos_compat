@@ -120,7 +120,9 @@ public final class AthensRawSeSession {
                 throw e;
             } finally {
                 STOPPING_LEASE.remove();
-                lease.pollingDeadline = SystemClock.uptimeMillis() + POLLING_TIMEOUT_MS;
+                if (!lease.ownsPollingPause) {
+                    lease.pollingDeadline = SystemClock.uptimeMillis() + POLLING_TIMEOUT_MS;
+                }
                 if (lease.closing) {
                     schedule(lease, 0);
                 }
@@ -129,10 +131,11 @@ public final class AthensRawSeSession {
     }
 
     /** Called synchronously after the framework successfully pauses polling for stock stopPoll. */
-    public static void notePollingPaused() {
+    public static void notePollingPaused(long pollingDeadline) {
         Lease lease = STOPPING_LEASE.get();
         if (lease != null && lease.isCaller(lease.stub)) {
             lease.ownsPollingPause = true;
+            lease.pollingDeadline = pollingDeadline;
         }
     }
 
